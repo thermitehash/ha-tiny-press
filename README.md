@@ -11,7 +11,7 @@ A Home Assistant integration that turns an Epson receipt printer into a househol
 - **Home Assistant:** 2026.11.0 or newer
 - **Nothing prints on a schedule.** Tiny Press ships no schedules or time-based automations. The only automatic printing is feed auto-print, which is off until you switch it on for a feed.
 
-> **Status: v0.13.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
+> **Status: v0.14.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
 
 <!-- Screenshot placeholders -->
 <!-- ![Device page](docs/images/device.png) -->
@@ -42,9 +42,10 @@ If DHCP discovery sees an Epson device that answers receipt-printer status reque
 | Status check interval | 60 s | How often paper and cover status are read. Status is never read while a job is printing. |
 | AI task entity | none | Optional. Any `ai_task` entity (for example the Anthropic integration's). Writes bedtime stories. Without it, bundled stories print instead. |
 | Weather entity | none | Used by the Weather print and the morning slip. Not needed if you only have one weather entity. |
-| Morning slip calendars | none | Today's events from these calendars print on the morning slip |
+| Morning slip calendars | none | Today's events from these calendars print on the morning slip, each with a short one-line address under it when the event has a location |
 | Morning slip to-do lists | none | Optional: unchecked items print as checkboxes |
 | Morning slip headlines | none | A feed whose 3 newest headlines print on the morning slip, above its bottom. Leave empty for none |
+| QR codes under the headlines | on | A row of small QR codes under the morning headlines, numbered to match them (three across on 80 mm paper, two on 58 mm), to open a story on your phone |
 | Bottom of the morning slip | joke | Joke, fun fact, quote of the day, vocabulary word, small sudoku or nothing |
 | Bottom of the slip: content source | Online | **Online** uses live sources where one exists (today: Wikiquote's quote of the day for the Quote bottom, credited), falling back to the bundled content. **A feed** takes the quote from the Quote feed (newest item: summary as the quote, title as the author). **Local** uses bundled content only, with no internet |
 | Auto-print quiet hours | 9 PM–7 AM, skip | No feed auto-prints during these hours. Items that arrive then are skipped, or printed when quiet hours end (up to 3 per feed) |
@@ -256,7 +257,7 @@ data:
 action: tiny_press.print_morning_slip
 ```
 
-Prints today's date, weather, calendar events, optional to-dos and the bottom section you chose. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
+Prints today's date, weather, calendar events (with a short address under any event that has a location), optional to-dos, optional headlines with a row of QR codes, and the bottom section you chose. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
 
 ### `tiny_press.print_history`
 

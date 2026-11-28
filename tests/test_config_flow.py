@@ -183,6 +183,7 @@ async def test_options_settings(
         "bottom_source": "online",
         "quote_feed": None,
         "morning_feed": None,
+        "morning_qr": True,
         "quiet_start": None,  # cleared: no quiet hours (the form suggests 9 PM-7 AM)
         "quiet_end": None,
         "quiet_mode": "skip",

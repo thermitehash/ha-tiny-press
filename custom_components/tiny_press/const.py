@@ -37,6 +37,7 @@ def bottom_source(options: Any) -> str:
 
 
 CONF_MORNING_FEED: Final = "morning_feed"
+CONF_MORNING_QR: Final = "morning_qr"  # QR codes under the morning headlines
 # Holidays and themes (Configure -> Holidays and themes).
 CONF_THEME: Final = "theme"  # auto | off | a fixed theme (themes.json key)
 CONF_SECULAR_DAYS: Final = "secular_days"  # seasons, science, public, school

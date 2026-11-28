@@ -5,3 +5,4 @@ ruff==0.17.6
 gazetteer-matcher==1.1.0
 hassil==3.12.1
 home-assistant-intents==2026.10.6
+segno==1.6.6
