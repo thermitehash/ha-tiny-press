@@ -82,6 +82,43 @@ def pick_word(seed: int, recent: list[int] | None = None) -> Word:
 
 
 @dataclass(frozen=True, slots=True)
+class TodaysMovie:
+    """A movie on today's calendar, matched to a film with a poster."""
+
+    title: str  # the film's title as the movie database lists it
+    year: str
+    when: str  # "1:30 PM" ("" for all-day)
+    where: str  # the cinema, shortened to one line
+    poster: Any  # a PIL image
+    credit: str
+
+
+def movie_event(
+    raw: dict[str, list[dict[str, Any]]], day: date, to_local: Any
+) -> tuple[dict[str, Any], str] | None:
+    """Today's first movie outing and its start time label, or None."""
+    from .movies import detect  # noqa: PLC0415
+
+    found = []
+    for items in raw.values():
+        for item in items:
+            if detect(item) is None:
+                continue
+            start = str(item.get("start") or "")
+            if "T" not in start:
+                found.append(("", "", item))
+                continue
+            moment = datetime.fromisoformat(start.replace("Z", "+00:00"))
+            local = to_local(moment) if moment.tzinfo else moment
+            if local.date() == day:
+                found.append((local.strftime("%H:%M"), _time_label(local), item))
+    if not found:
+        return None
+    _key, when, item = min(found, key=lambda f: f[0] or "99")
+    return item, when
+
+
+@dataclass(frozen=True, slots=True)
 class MorningSlip:
     """Everything on the slip."""
 
@@ -96,6 +133,7 @@ class MorningSlip:
     word: Word | None = None
     headlines: tuple[str, tuple[FeedItem, ...]] | None = None  # (feed, items)
     headline_qr: bool = False  # a row of QR codes under the headlines
+    movie: TodaysMovie | None = None  # a movie outing today, with its poster
     calendars_set: bool = True
     notes: tuple[str, ...] = field(default=())
     banner: Observance | None = None  # today's recognized day

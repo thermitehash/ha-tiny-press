@@ -43,6 +43,7 @@ If DHCP discovery sees an Epson device that answers receipt-printer status reque
 | AI task entity | none | Optional. Any `ai_task` entity (for example the Anthropic integration's). Writes bedtime stories. Without it, bundled stories print instead. |
 | Weather entity | none | Used by the Weather print and the morning slip. Not needed if you only have one weather entity. |
 | Morning slip calendars | none | Today's events from these calendars print on the morning slip, each with a short one-line address under it when the event has a location |
+| TMDB API key (movie posters) | none | Optional. When one of today's events is a movie, the slip prints its poster as full-width ASCII art (see below). A free key comes from themoviedb.org → Settings → API; either the API key or the read access token works |
 | Morning slip to-do lists | none | Optional: unchecked items print as checkboxes |
 | Morning slip headlines | none | A feed whose 3 newest headlines print on the morning slip, above its bottom. Leave empty for none |
 | QR codes under the headlines | on | A row of small QR codes under the morning headlines, numbered to match them (three across on 80 mm paper, two on 58 mm), to open a story on your phone |
@@ -257,7 +258,9 @@ data:
 action: tiny_press.print_morning_slip
 ```
 
-Prints today's date, weather, calendar events (with a short address under any event that has a location), optional to-dos, optional headlines with a row of QR codes, and the bottom section you chose. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
+Prints today's date, weather, calendar events (with a short address under any event that has a location), optional to-dos, optional headlines with a row of QR codes, and the bottom section you chose.
+
+**Movie days.** With a TMDB API key set, an event counts as a movie when its title says so ("Movie - Wicked", "Movie: Dune", "Family movie night: Moana 2", 🎬) or its location is a cinema (AMC, Regal, Cinemark, Marcus, IMAX, Alamo Drafthouse, "cinema", "drive-in"). The slip then adds a **Today's movie** section after the day's events: the film's title, the showtime and cinema, and its poster as full-width ASCII art, credited "Poster from TMDB". The film is looked up on The Movie Database by title. At a cinema, it has to be a recent release (so a new film wins over an older one with the same name). If no film matches confidently, the slip prints without a poster. Posters are fetched when the slip prints and are never stored or bundled. This product uses the TMDB API but is not endorsed or certified by TMDB. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
 
 ### `tiny_press.print_history`
 

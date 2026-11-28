@@ -52,6 +52,7 @@ from .const import (
     CONF_SCHOOL_DAY,
     CONF_SECULAR_DAYS,
     CONF_THEME,
+    CONF_TMDB_KEY,
     CONF_TODOS,
     CONF_WEATHER,
     DOMAIN,
@@ -70,13 +71,22 @@ from .const import (
 )
 from .coordinator import PrintJob, TinyPressConfigEntry, TinyPressCoordinator
 from .fetch import (
+    TMDB_CREDIT,
     FetchError,
     async_fetch_feed,
     async_live_quote,
+    async_movie_poster,
     feeds_from_options,
     find_feed,
 )
-from .generators import history, morning, observances, spelling, sudoku as sudoku_gen
+from .generators import (
+    history,
+    morning,
+    movies,
+    observances,
+    spelling,
+    sudoku as sudoku_gen,
+)
 from .generators.feeds import MAX_ITEMS, WIKIQUOTE_CREDIT
 from .generators.jokes import Joke, pick_themed
 from .generators.story import pick_offline
@@ -813,6 +823,41 @@ async def _morning_quote(
     return picked
 
 
+async def _todays_movie(
+    hass: HomeAssistant,
+    coordinator: TinyPressCoordinator,
+    raw_events: dict[str, list[dict[str, Any]]],
+    today: date,
+) -> morning.TodaysMovie | None:
+    """Find a movie outing today and fetch its poster (needs a TMDB key)."""
+    key = coordinator.config_entry.options.get(CONF_TMDB_KEY)
+    if not key:
+        return None
+    found = morning.movie_event(raw_events, today, dt_util.as_local)
+    if found is None:
+        return None
+    item, when = found
+    outing = movies.detect(item)
+    if outing is None:
+        return None
+    poster = await async_movie_poster(hass, key, outing, today)
+    if poster is None:
+        return None
+    try:
+        image = await hass.async_add_executor_job(_load_picture, poster.image)
+    except OSError:
+        _LOGGER.info("Couldn't read the poster for %s", poster.title)
+        return None
+    return morning.TodaysMovie(
+        poster.title,
+        poster.year,
+        when,
+        morning.short_location(item.get("location")),
+        image,
+        TMDB_CREDIT,
+    )
+
+
 async def _morning_headlines(
     hass: HomeAssistant, coordinator: TinyPressCoordinator
 ) -> tuple[str, tuple] | None:
@@ -912,6 +957,7 @@ async def async_morning_slip(
         except HomeAssistantError as err:
             _LOGGER.info("Couldn't read calendars for the morning slip: %s", err)
     events, more = morning.build_events(raw_events, today, dt_util.as_local)
+    movie = await _todays_movie(hass, coordinator, raw_events, today)
 
     raw_todos: dict[str, tuple[str, list[dict[str, Any]]]] = {}
     for entity in options.get(CONF_TODOS) or []:
@@ -992,6 +1038,7 @@ async def async_morning_slip(
         word=word,
         headlines=headlines,
         headline_qr=bool(coordinator.config_entry.options.get(CONF_MORNING_QR, True)),
+        movie=movie,
         calendars_set=bool(calendars),
         banner=banner,
         also=also,

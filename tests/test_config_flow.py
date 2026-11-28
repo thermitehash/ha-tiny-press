@@ -184,6 +184,7 @@ async def test_options_settings(
         "quote_feed": None,
         "morning_feed": None,
         "morning_qr": True,
+        "tmdb_api_key": None,
         "quiet_start": None,  # cleared: no quiet hours (the form suggests 9 PM-7 AM)
         "quiet_end": None,
         "quiet_mode": "skip",

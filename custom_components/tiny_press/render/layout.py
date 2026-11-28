@@ -36,6 +36,7 @@ from ..generators.story import Story
 from ..generators.sudoku import Sudoku
 from ..generators.weather import WeatherReport, condition_label
 from ..generators.word_search import WordSearch
+from .ascii import columns_for, to_ascii
 from .canvas import MARGIN, Canvas, font, wrap
 from .qr import qr_image, qr_version
 
@@ -1186,6 +1187,19 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
         canvas.text("Nothing on the calendar today.", px=24)
     else:
         canvas.text("Pick calendars in Configure → Settings to see events here.", px=20)
+    if slip.movie is not None:
+        movie = slip.movie
+        canvas.rule(dashed=True)
+        canvas.text("Today's movie", px=28, bold=True)
+        name = f"{movie.title} ({movie.year})" if movie.year else movie.title
+        canvas.text(name, px=26, bold=True, align="center")
+        details = " \u00b7 ".join(part for part in (movie.when, movie.where) if part)
+        if details:
+            canvas.text(details, px=20, align="center")
+        canvas.space(4)
+        lines = to_ascii(movie.poster, columns_for(width), "photo")
+        canvas.drawing(ascii_art(width, lines))
+        canvas.text(movie.credit, px=16, align="center")
     for name, items in slip.todos:
         canvas.rule(dashed=True)
         canvas.text(name, px=26, bold=True)
