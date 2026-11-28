@@ -186,7 +186,7 @@ async def async_live_quote(
 
 
 TMDB_SEARCH = "https://api.themoviedb.org/3/search/movie"
-TMDB_POSTER = "https://image.tmdb.org/t/p/w342"
+TMDB_POSTER = "https://image.tmdb.org/t/p/w500"  # about the paper's width
 TMDB_CREDIT = "Poster from TMDB"
 
 

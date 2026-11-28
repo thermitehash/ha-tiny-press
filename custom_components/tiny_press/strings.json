@@ -83,7 +83,7 @@
           "ai_jokes": "Off (recommended): jokes and facts come from Tiny Press's bundled, human-written lists, each with a credited source. On: ask the AI task entity first and fall back to the bundled lists.",
           "weather_entity": "Used by the Weather print and the morning slip. Not needed if you only have one weather entity.",
           "calendar_entities": "Today's events from these calendars print on the morning slip, all-day events first.",
-          "tmdb_api_key": "Optional. When one of today's events is a movie (\"Movie - Wicked\", or at a cinema such as AMC or Regal), the morning slip prints the film's poster as ASCII art. Get a free key at themoviedb.org → Settings → API (either the API key or the read access token works). Prints are credited \"Poster from TMDB\".",
+          "tmdb_api_key": "Optional. When one of today's events is a movie (\"Movie - Wicked\", or at a cinema such as AMC or Regal), the morning slip prints the film's poster. Get a free key at themoviedb.org → Settings → API (either the API key or the read access token works). Prints are credited \"Poster from TMDB\".",
           "todo_entities": "Optional. Unchecked items from these lists print as checkboxes. Leave empty for no to-dos.",
           "morning_bottom": "What prints at the end of the morning slip.",
           "morning_feed": "The 3 newest headlines from this feed print on the morning slip, above its bottom. Leave empty for no headlines.",
