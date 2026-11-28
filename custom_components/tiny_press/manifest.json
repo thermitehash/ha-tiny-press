@@ -2,6 +2,7 @@
   "domain": "tiny_press",
   "name": "Tiny Press",
   "after_dependencies": [
+    "camera",
     "ai_task",
     "weather",
     "calendar",

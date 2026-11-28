@@ -11,6 +11,7 @@ from pathlib import Path
 import random
 
 from homeassistant.util import dt as dt_util
+from PIL import Image
 
 from .const import PAPER_80MM, Difficulty, PrintType
 from .coordinator import PrintJob, Section
@@ -20,6 +21,7 @@ from .generators import (
     jokes,
     math_strip,
     maze,
+    observances,
     spelling,
     sudoku,
     word_search,
@@ -33,7 +35,7 @@ from .generators.story import Story
 from .generators.weather import WeatherReport
 from .printer import escpos
 from .profiles import Profile, grade_number
-from .render import layout
+from .render import ascii as ascii_render, layout
 from .render.canvas import Canvas
 
 REPO_URL = "https://github.com/thermitehash/ha-tiny-press"
@@ -244,6 +246,40 @@ def image_job(path: Path) -> PrintJob:
         print_id=print_id,
         build=lambda width: layout.image_page(width, path, footer),
     )
+
+
+ASCII_MAX_ROWS = 70  # a tall picture gets fewer columns instead
+
+
+def picture_ascii(
+    source: Image.Image | str, width: int, style: str = "auto"
+) -> tuple[str, ...]:
+    """Full-width ASCII art for a picture, or a bundled picture's name."""
+    wide = width >= 500
+    if isinstance(source, str):
+        return observances.picture(source, wide)
+    use = ascii_render.columns_for(width)
+    kind = "photo" if style in ("auto", "photo") else "line"
+    lines = ascii_render.to_ascii(source, use, kind)
+    while len(lines) > ASCII_MAX_ROWS and use > 16:
+        use = max(16, use * ASCII_MAX_ROWS // len(lines))
+        lines = ascii_render.to_ascii(source, use, kind)
+    return lines
+
+
+def ascii_art_job(
+    source: Image.Image | str, title: str | None = None, style: str = "auto"
+) -> PrintJob:
+    """Build a full-width ASCII art print of a picture."""
+    print_id = layout.make_print_id()
+    footer = layout.Footer("ASCII art", print_id, _today(), show_id=False)
+
+    def build(width: int) -> Canvas:
+        return layout.ascii_page(
+            width, picture_ascii(source, width, style), footer, title
+        )
+
+    return PrintJob(type="ascii_art", label="ASCII art", print_id=print_id, build=build)
 
 
 def answer_job(entry: dict) -> PrintJob:

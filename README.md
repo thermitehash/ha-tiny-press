@@ -66,7 +66,7 @@ Configure → **Add a feed**: a name (used on the print and by voice), the feed'
 
 ### Holidays and themes
 
-Configure → **Holidays and themes**. On a recognized day, the morning slip prints a small piece of ASCII art and a one-line description under the date, on the day itself only, with no countdowns. If several days fall together, the others print as "Also today: …".
+Configure → **Holidays and themes**. On a recognized day, the morning slip prints a full-width ASCII art picture (see [ASCII art](#ascii-art)) and a one-line description under the date, on the day itself only, with no countdowns. If several days fall together, the others print as "Also today: …".
 
 **Everyday celebrations** (on by default; untick any):
 
@@ -315,6 +315,19 @@ data:
   items: 5         # optional, 1-10; defaults to the feed's setting
   qr: true         # optional: a small QR code under each item opens it on a phone
 ```
+
+
+### ASCII art
+
+`tiny_press.print_ascii_art` turns a picture into full-width ASCII art: 64 characters across on 80 mm paper, 40 on 58 mm. The page is packed with characters and has almost no blank paper. Give it one of these:
+
+| Field | What it prints |
+|---|---|
+| `path` | An image under /media or /config/www |
+| `camera` | A snapshot from a camera entity |
+| `picture` | One of Tiny Press's 48 pictures, such as `rocket`, `bee`, `globe`, `snowflake`, `lantern`, `cake` or `sunrise` |
+
+`style` is `photo` (shades by brightness and picks matching shapes along edges; the default for files and cameras) or `line` (for drawings: heavy characters follow the lines, the inside is shaded and the background gets a light texture). `title` adds a heading. The same pictures appear full width above the morning slip's holiday and season banners.
 
 ## Dashboard card
 

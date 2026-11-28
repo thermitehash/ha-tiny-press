@@ -30,7 +30,7 @@ from ..generators.jokes import Joke
 from ..generators.math_strip import MathStrip, Problem
 from ..generators.maze import Maze
 from ..generators.morning import MorningSlip
-from ..generators.observances import Theme
+from ..generators.observances import Theme, picture
 from ..generators.spelling import SpellingSheet
 from ..generators.story import Story
 from ..generators.sudoku import Sudoku
@@ -91,6 +91,20 @@ def image_page(width: int, path: Path, footer: Footer) -> Canvas:
         img.load()
         canvas.image(img)
     canvas.space(12)
+    canvas.footer(*footer.fields())
+    return canvas
+
+
+def ascii_page(
+    width: int, lines: tuple[str, ...], footer: Footer, title: str | None = None
+) -> Canvas:
+    """Full-width ASCII art, with an optional title above it."""
+    canvas = Canvas(width)
+    if title:
+        canvas.title(title)
+        canvas.space(6)
+    canvas.drawing(ascii_art(width, lines))
+    canvas.space(8)
     canvas.footer(*footer.fields())
     return canvas
 
@@ -1144,7 +1158,10 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
     canvas.text(slip.day.strftime("%A, %B %-d"), px=26, align="center")
     if slip.banner is not None:
         canvas.space(6)
-        if slip.banner.art:
+        full = picture(slip.banner.art_name, wide=width >= 500)
+        if full:  # full-width, detailed art when there's a picture for the day
+            canvas.drawing(ascii_art(width, full))
+        elif slip.banner.art:
             canvas.drawing(ascii_art(width, slip.banner.art))
         canvas.text(slip.banner.name, px=28, bold=True, align="center")
         canvas.text(slip.banner.banner, px=22, align="center")

@@ -436,6 +436,13 @@
         "medium": "Medium",
         "hard": "Hard"
       }
+    },
+    "ascii_style": {
+      "options": {
+        "auto": "Auto",
+        "photo": "Photo",
+        "line": "Line drawing"
+      }
     }
   },
   "entity": {
@@ -666,6 +673,12 @@
     },
     "history_print_type": {
       "message": "Print sensor history with tiny_press.print_history."
+    },
+    "picture_not_found": {
+      "message": "There's no bundled picture called {name}. Try one of: {names}."
+    },
+    "camera_failed": {
+      "message": "Couldn't get a snapshot from {camera}."
     }
   },
   "services": {
@@ -952,6 +965,36 @@
         "qr": {
           "name": "QR codes",
           "description": "Print a small QR code under each item that opens it on a phone. Makes the print longer."
+        }
+      }
+    },
+    "print_ascii_art": {
+      "name": "Print ASCII art",
+      "description": "Turns a picture into full-width ASCII art and prints it. Give one of: an image file, a camera, or the name of a bundled picture.",
+      "fields": {
+        "config_entry_id": {
+          "name": "[%key:component::tiny_press::services::print::fields::config_entry_id::name%]",
+          "description": "[%key:component::tiny_press::services::print::fields::config_entry_id::description%]"
+        },
+        "path": {
+          "name": "[%key:component::tiny_press::services::print_image::fields::path::name%]",
+          "description": "An image under /media or /config/www, for example /media/photos/dog.jpg."
+        },
+        "camera": {
+          "name": "Camera",
+          "description": "Print a snapshot from this camera."
+        },
+        "picture": {
+          "name": "Bundled picture",
+          "description": "One of Tiny Press's pictures, such as rocket, bee, globe, snowflake, lantern, cake or sunrise."
+        },
+        "style": {
+          "name": "Style",
+          "description": "Photo shades by brightness (best for photos and camera snapshots). Line follows the outlines of a drawing and fills the background with a light texture. Auto picks photo for files and cameras."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Optional heading above the art."
         }
       }
     }
