@@ -436,7 +436,9 @@ async def test_morning_headlines_are_their_own_part(
         result["flow_id"], {"next_step_id": "settings"}
     )
     keys = [str(key) for key in result["data_schema"].schema]
-    assert keys.index("morning_feed") == keys.index("morning_bottom") - 1
+    # Headlines (and their QR codes) sit right above the bottom choice.
+    assert keys.index("morning_feed") == keys.index("morning_bottom") - 2
+    assert keys.index("morning_qr") == keys.index("morning_bottom") - 1
     bottom = next(k for k in result["data_schema"].schema if str(k) == "morning_bottom")
     assert bottom.default() == "quote"  # the old "feed" bottom shows as Quote
     assert "feed" not in [

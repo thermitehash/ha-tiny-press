@@ -8,6 +8,8 @@ timeout and a size cap.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
+import json
 import logging
 
 import aiohttp
@@ -15,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
+from .generators import movies
 from .generators.feeds import (
     DEFAULT_ITEMS,
     MAX_ITEMS,
@@ -115,14 +118,21 @@ def find_feed(feeds: list[FeedConfig], wanted: str | None) -> FeedConfig | None:
     return feeds[0]
 
 
-async def async_download(hass: HomeAssistant, url: str) -> bytes:
+async def async_download(
+    hass: HomeAssistant,
+    url: str,
+    *,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+) -> bytes:
     """GET a URL with a timeout and size cap."""
     session = async_get_clientsession(hass)
     try:
         async with session.get(
             url,
             timeout=TIMEOUT,
-            headers={"User-Agent": USER_AGENT},
+            params=params,
+            headers={"User-Agent": USER_AGENT, **(headers or {})},
             allow_redirects=True,
         ) as resp:
             if resp.status != 200:
@@ -173,3 +183,61 @@ async def async_live_quote(
         SETTING_LIVE_QUOTE_CACHE, {"day": today, "text": found[0], "author": found[1]}
     )
     return found
+
+
+TMDB_SEARCH = "https://api.themoviedb.org/3/search/movie"
+TMDB_POSTER = "https://image.tmdb.org/t/p/w342"
+TMDB_CREDIT = "Poster from TMDB"
+
+
+@dataclass(frozen=True, slots=True)
+class MoviePoster:
+    """A matched film and its poster image (raw bytes)."""
+
+    title: str
+    year: str
+    image: bytes
+
+
+def _tmdb_auth(key: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Query params and headers for a v3 API key or a v4 read access token."""
+    key = key.strip()
+    if key.startswith("eyJ"):  # a v4 read access token (a JWT)
+        return {}, {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+    return {"api_key": key}, {"Accept": "application/json"}
+
+
+async def async_movie_poster(
+    hass: HomeAssistant, key: str, outing: movies.MovieOuting, day: date
+) -> MoviePoster | None:
+    """Find the film on TMDB and download its poster; None when unsure.
+
+    Errors are logged without the request, so the key never reaches a log.
+    """
+    params, headers = _tmdb_auth(key)
+    in_cinema = movies.is_cinema(outing.location) or bool(
+        movies.cinema_in_title(outing.event_title)
+    )
+    for query in outing.queries:
+        try:
+            raw = await async_download(
+                hass,
+                TMDB_SEARCH,
+                params={**params, "query": query, "include_adult": "false"},
+                headers=headers,
+            )
+            results = json.loads(raw).get("results") or []
+        except (FetchError, ValueError, AttributeError) as err:
+            _LOGGER.info("TMDB search failed: %s", type(err).__name__)
+            return None
+        match = movies.pick(results, query, day, in_cinema)
+        if match is None:
+            continue
+        try:
+            image = await async_download(hass, f"{TMDB_POSTER}{match['poster_path']}")
+        except FetchError as err:
+            _LOGGER.info("TMDB poster download failed: %s", type(err).__name__)
+            return None
+        title = str(match.get("title") or query)
+        return MoviePoster(title, str(match.get("release_date") or "")[:4], image)
+    return None

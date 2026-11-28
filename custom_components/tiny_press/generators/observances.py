@@ -156,6 +156,26 @@ def art(name: str | None) -> tuple[str, ...]:
     return tuple(_data()["art"].get(name or "", ()))
 
 
+@cache
+def _pictures() -> dict[str, dict[str, list[str]]]:
+    return load_json("pictures.json")["pictures"]
+
+
+def picture_names() -> list[str]:
+    """Names of the bundled full-width pictures."""
+    return sorted(_pictures())
+
+
+def picture(name: str | None, wide: bool = True) -> tuple[str, ...]:
+    """Full-width ASCII art for an art name (empty when none is bundled).
+
+    ``wide`` is 64 characters across, for 80 mm paper; otherwise 40, for
+    58 mm paper.
+    """
+    item = _pictures().get(name or "")
+    return tuple(item["wide" if wide else "narrow"]) if item else ()
+
+
 def _name_key(name: str) -> str:
     """Letters only, lowercased, for matching holiday names loosely."""
     return re.sub(r"[^a-z]", "", name.lower())
@@ -202,6 +222,7 @@ class Observance:
     art: tuple[str, ...] = ()
     theme: Theme | None = None
     solemn: bool = False  # no jokes on this day
+    art_name: str = ""  # which picture: full-width art when one is bundled
 
 
 # Themed jokes only ever come from science days: never jokes about any
@@ -292,6 +313,7 @@ def todays(
                     name,
                     str(item.get("banner") or f"Today is {name}!"),
                     art(item.get("art") or data["special"]["custom"]["art"]),
+                    art_name=item.get("art") or data["special"]["custom"]["art"],
                 )
             )
     secular_groups = {g["id"] for g in data["groups"] if g.get("secular")}
@@ -312,6 +334,7 @@ def todays(
                     art(item.get("art")),
                     _theme_from(item, item["id"], item["name"]),
                     bool(item.get("solemn")),
+                    item.get("art") or "",
                 )
             )
     if "school" in secular and school_day == day.isoformat():
@@ -324,6 +347,7 @@ def todays(
                 school["banner"],
                 art(school["art"]),
                 theme("school"),
+                art_name=school["art"],
             )
         )
     if "public" in secular:
@@ -342,6 +366,7 @@ def todays(
                     name,
                     f"Today is {name}.",
                     art(data["special"]["public"]["art"]),
+                    art_name=data["special"]["public"]["art"],
                 )
             )
     if "seasons" in secular:
@@ -356,6 +381,7 @@ def todays(
                     banner,
                     art(data["seasons"][season]["art"]),
                     theme(season),
+                    art_name=data["seasons"][season]["art"],
                 )
             )
     # Faith and cultural days rank together, above fun days; days of the same

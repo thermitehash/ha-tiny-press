@@ -47,6 +47,7 @@ from .const import (
     CONF_MAX_LENGTH_MM,
     CONF_MORNING_BOTTOM,
     CONF_MORNING_FEED,
+    CONF_MORNING_QR,
     CONF_PAPER_WIDTH,
     CONF_POLL_INTERVAL,
     CONF_PRINT_TEST_PAGE,
@@ -57,6 +58,7 @@ from .const import (
     CONF_SCHOOL_DAY,
     CONF_SECULAR_DAYS,
     CONF_THEME,
+    CONF_TMDB_KEY,
     CONF_TODOS,
     CONF_WEATHER,
     DEFAULT_MAX_LENGTH_MM,
@@ -390,6 +392,9 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                     CONF_BOTTOM_SOURCE: user_input.get(CONF_BOTTOM_SOURCE, "online"),
                     CONF_QUOTE_FEED: user_input.get(CONF_QUOTE_FEED) or None,
                     CONF_MORNING_FEED: user_input.get(CONF_MORNING_FEED) or None,
+                    CONF_MORNING_QR: bool(user_input.get(CONF_MORNING_QR, True)),
+                    CONF_TMDB_KEY: (user_input.get(CONF_TMDB_KEY) or "").strip()
+                    or None,
                     CONF_QUIET_START: user_input.get(CONF_QUIET_START) or None,
                     CONF_QUIET_END: user_input.get(CONF_QUIET_END) or None,
                     CONF_QUIET_MODE: user_input.get(CONF_QUIET_MODE, "skip"),
@@ -439,6 +444,10 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                 ): EntitySelector(
                     EntitySelectorConfig(domain="calendar", multiple=True)
                 ),
+                vol.Optional(
+                    CONF_TMDB_KEY,
+                    description={"suggested_value": options.get(CONF_TMDB_KEY)},
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
                 vol.Optional(
                     CONF_TODOS,
                     description={"suggested_value": options.get(CONF_TODOS)},
@@ -737,7 +746,10 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
             vol.Optional(
                 CONF_MORNING_FEED,
                 description={"suggested_value": options.get(CONF_MORNING_FEED)},
-            ): self._feed_selector()
+            ): self._feed_selector(),
+            vol.Required(
+                CONF_MORNING_QR, default=options.get(CONF_MORNING_QR, True)
+            ): BooleanSelector(),
         }
 
     def _quote_feed_field(self, options: Any) -> dict[Any, Any]:

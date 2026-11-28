@@ -17,6 +17,7 @@
 | — | 0.11.2 ✅ | Spelling words from a linked to-do list only; Spelling tiles grey out when the list is empty |
 | — | 0.12.0 ✅ | Spelling crossword with AI-written clues (scrambled-word clues offline); daily print limit per kid |
 | — | 0.13.0 ✅ | One Spelling tile prints all four spelling practices; crossword clues written ahead; progress fill on the pressed tile; print counts kept across restarts and upgrades |
+| — | 0.14.0 ✅ | Full-width dense ASCII art (banners, a new picture print, and movie posters for movie outings on the morning slip); morning slip: short address under calendar events and a row of QR codes under the headlines |
 | 7 | — | Skylight (planning only, below) |
 | later | — | Selfie prints and AI-generated kid-safe pictures (planning only, below) |
 | later | — | Recipe prints from Tandoor (idea, below) |

@@ -65,9 +65,11 @@
           "ai_jokes": "Use AI for jokes and fun facts",
           "weather_entity": "Weather entity",
           "calendar_entities": "Morning slip calendars",
+          "tmdb_api_key": "TMDB API key (movie posters)",
           "todo_entities": "Morning slip to-do lists",
           "morning_bottom": "Bottom of the morning slip",
           "morning_feed": "Morning slip headlines",
+          "morning_qr": "QR codes under the headlines",
           "quiet_start": "Auto-print quiet hours start",
           "quiet_end": "Auto-print quiet hours end",
           "quiet_mode": "During quiet hours",
@@ -81,9 +83,11 @@
           "ai_jokes": "Off (recommended): jokes and facts come from Tiny Press's bundled, human-written lists, each with a credited source. On: ask the AI task entity first and fall back to the bundled lists.",
           "weather_entity": "Used by the Weather print and the morning slip. Not needed if you only have one weather entity.",
           "calendar_entities": "Today's events from these calendars print on the morning slip, all-day events first.",
+          "tmdb_api_key": "Optional. When one of today's events is a movie (\"Movie - Wicked\", or at a cinema such as AMC or Regal), the morning slip prints the film's poster as ASCII art. Get a free key at themoviedb.org → Settings → API (either the API key or the read access token works). Prints are credited \"Poster from TMDB\".",
           "todo_entities": "Optional. Unchecked items from these lists print as checkboxes. Leave empty for no to-dos.",
           "morning_bottom": "What prints at the end of the morning slip.",
           "morning_feed": "The 3 newest headlines from this feed print on the morning slip, above its bottom. Leave empty for no headlines.",
+          "morning_qr": "A row of small QR codes under the morning headlines, numbered to match them (three across on 80 mm paper), so you can open a story on your phone. A link too long to scan at that size is left out.",
           "quiet_start": "No feed auto-prints during quiet hours. Clear both times to allow printing at any hour.",
           "quiet_end": "Quiet hours can span midnight, such as 9 PM to 7 AM.",
           "quiet_mode": "Skip new feed items, or print up to 3 per feed when quiet hours end.",
@@ -434,6 +438,13 @@
         "medium": "Medium",
         "hard": "Hard"
       }
+    },
+    "ascii_style": {
+      "options": {
+        "auto": "Auto",
+        "photo": "Photo",
+        "line": "Line drawing"
+      }
     }
   },
   "entity": {
@@ -664,6 +675,12 @@
     },
     "history_print_type": {
       "message": "Print sensor history with tiny_press.print_history."
+    },
+    "picture_not_found": {
+      "message": "There's no bundled picture called {name}. Try one of: {names}."
+    },
+    "camera_failed": {
+      "message": "Couldn't get a snapshot from {camera}."
     }
   },
   "services": {
@@ -950,6 +967,36 @@
         "qr": {
           "name": "QR codes",
           "description": "Print a small QR code under each item that opens it on a phone. Makes the print longer."
+        }
+      }
+    },
+    "print_ascii_art": {
+      "name": "Print ASCII art",
+      "description": "Turns a picture into full-width ASCII art and prints it. Give one of: an image file, a camera, or the name of a bundled picture.",
+      "fields": {
+        "config_entry_id": {
+          "name": "[%key:component::tiny_press::services::print::fields::config_entry_id::name%]",
+          "description": "[%key:component::tiny_press::services::print::fields::config_entry_id::description%]"
+        },
+        "path": {
+          "name": "[%key:component::tiny_press::services::print_image::fields::path::name%]",
+          "description": "An image under /media or /config/www, for example /media/photos/dog.jpg."
+        },
+        "camera": {
+          "name": "Camera",
+          "description": "Print a snapshot from this camera."
+        },
+        "picture": {
+          "name": "Bundled picture",
+          "description": "One of Tiny Press's pictures, such as rocket, bee, globe, snowflake, lantern, cake or sunrise."
+        },
+        "style": {
+          "name": "Style",
+          "description": "Photo shades by brightness (best for photos and camera snapshots). Line follows the outlines of a drawing and fills the background with a light texture. Auto picks photo for files and cameras."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Optional heading above the art."
         }
       }
     }

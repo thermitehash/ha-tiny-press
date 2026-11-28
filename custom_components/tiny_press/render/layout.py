@@ -30,13 +30,15 @@ from ..generators.jokes import Joke
 from ..generators.math_strip import MathStrip, Problem
 from ..generators.maze import Maze
 from ..generators.morning import MorningSlip
-from ..generators.observances import Theme
+from ..generators.observances import Theme, picture
 from ..generators.spelling import SpellingSheet
 from ..generators.story import Story
 from ..generators.sudoku import Sudoku
 from ..generators.weather import WeatherReport, condition_label
 from ..generators.word_search import WordSearch
+from .ascii import columns_for, to_ascii
 from .canvas import MARGIN, Canvas, font, wrap
+from .qr import qr_image, qr_version
 
 # No 0/O, 1/I/L, 5/S, 2/Z, 8/B: the ID is read off paper by a person.
 ID_ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679"
@@ -90,6 +92,20 @@ def image_page(width: int, path: Path, footer: Footer) -> Canvas:
         img.load()
         canvas.image(img)
     canvas.space(12)
+    canvas.footer(*footer.fields())
+    return canvas
+
+
+def ascii_page(
+    width: int, lines: tuple[str, ...], footer: Footer, title: str | None = None
+) -> Canvas:
+    """Full-width ASCII art, with an optional title above it."""
+    canvas = Canvas(width)
+    if title:
+        canvas.title(title)
+        canvas.space(6)
+    canvas.drawing(ascii_art(width, lines))
+    canvas.space(8)
     canvas.footer(*footer.fields())
     return canvas
 
@@ -1042,25 +1058,98 @@ def _weather_line(width: int, report: WeatherReport) -> Image.Image:
     return img
 
 
-def _rows(width: int, rows: list[tuple[str, str]], px: int = 22) -> Image.Image:
-    """Two columns: a fixed label column and wrapped text."""
+def _one_line(text: str, face: Any, room: int) -> str:
+    """``text`` cut to fit ``room`` dots on one line, with an ellipsis."""
+    if face.getlength(text) <= room:
+        return text
+    while text and face.getlength(text + "\u2026") > room:
+        text = text[:-1]
+    return text.rstrip() + "\u2026"
+
+
+def _rows(
+    width: int,
+    rows: list[tuple[str, str]],
+    px: int = 22,
+    notes: list[str] | None = None,
+) -> Image.Image:
+    """Two columns: a fixed label column and wrapped text.
+
+    ``notes`` (one per row, "" for none) adds a smaller single line under a
+    row's text, such as an event's address.
+    """
     label_face = font("mono", px, True)
     text_face = font("sans", px + 2, False)
+    note_face = font("sans", px - 3, False)
     label_w = int(max((label_face.getlength(r[0]) for r in rows), default=0)) + 14
     inner = width - 2 * MARGIN - label_w
     line_h = int((px + 2) * 1.3)
-    wrapped = [(label, wrap(text, text_face, inner)) for label, text in rows]
-    height = sum(len(lines) * line_h + 4 for _l, lines in wrapped)
+    note_h = int((px - 3) * 1.3)
+    notes = notes or [""] * len(rows)
+    wrapped = [
+        (label, wrap(text, text_face, inner), _one_line(note, note_face, inner))
+        for (label, text), note in zip(rows, notes, strict=True)
+    ]
+    height = sum(
+        len(lines) * line_h + (note_h if note else 0) + 4 for _l, lines, note in wrapped
+    )
     img = Image.new("L", (width, height + 2), 255)
     draw = ImageDraw.Draw(img)
     y = 0
-    for label, lines in wrapped:
+    for label, lines, note in wrapped:
         draw.text((MARGIN, y + 3), label, font=label_face, fill=0)
         for line in lines:
             draw.text((MARGIN + label_w, y), line, font=text_face, fill=0)
             y += line_h
+        if note:
+            draw.text((MARGIN + label_w, y), note, font=note_face, fill=0)
+            y += note_h
         y += 4
     return img
+
+
+def qr_row(width: int, links: list[str]) -> Image.Image | None:
+    """QR codes side by side, numbered to match the headlines above.
+
+    Three per row on 80 mm paper, two on 58 mm. A link too long to scan at
+    that size is left out (its number is skipped). None when none fit.
+    """
+    per_row = 3 if width >= 500 else 2
+    inner = width - 2 * MARGIN
+    cell = inner // per_row
+    num_face = font("sans", 22, True)
+    # One size for all: the version the longest link needs (unless that one
+    # is too dense to scan, then it's left out and the rest match each other).
+    box = cell - 8
+    fits = [v for link in links if link and (v := qr_version(link))]
+    fits = [v for v in fits if qr_image("x", box, v) is not None]
+    version = max(fits, default=None)
+    codes = [
+        (i + 1, qr_image(link, box, version) or qr_image(link, box))
+        for i, link in enumerate(links)
+    ]
+    codes = [(n, img) for n, img in codes if img is not None]
+    if not codes:
+        return None
+    side = max(img.width for _n, img in codes)
+    label_h = 28
+    rows = [codes[i : i + per_row] for i in range(0, len(codes), per_row)]
+    out = Image.new("L", (width, len(rows) * (side + label_h + 6)), 255)
+    draw = ImageDraw.Draw(out)
+    for r, row in enumerate(rows):
+        y = r * (side + label_h + 6)
+        x0 = MARGIN + (inner - cell * len(row)) // 2  # center a short row
+        for c, (number, img) in enumerate(row):
+            x = x0 + c * cell + (cell - img.width) // 2
+            out.paste(img, (x, y))
+            draw.text(
+                (x0 + c * cell + cell / 2, y + side + 2),
+                str(number),
+                font=num_face,
+                fill=0,
+                anchor="mt",
+            )
+    return out
 
 
 def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
@@ -1070,7 +1159,10 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
     canvas.text(slip.day.strftime("%A, %B %-d"), px=26, align="center")
     if slip.banner is not None:
         canvas.space(6)
-        if slip.banner.art:
+        full = picture(slip.banner.art_name, wide=width >= 500)
+        if full:  # full-width, detailed art when there's a picture for the day
+            canvas.drawing(ascii_art(width, full))
+        elif slip.banner.art:
             canvas.drawing(ascii_art(width, slip.banner.art))
         canvas.text(slip.banner.name, px=28, bold=True, align="center")
         canvas.text(slip.banner.banner, px=22, align="center")
@@ -1082,13 +1174,32 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
         canvas.rule(dashed=True)
     canvas.text("Today", px=28, bold=True)
     if slip.events:
-        canvas.drawing(_rows(width, [(e.when, e.title) for e in slip.events]))
+        canvas.drawing(
+            _rows(
+                width,
+                [(e.when, e.title) for e in slip.events],
+                notes=[e.location for e in slip.events],
+            )
+        )
         if slip.more_events:
             canvas.text(f"+{slip.more_events} more", px=20, align="right")
     elif slip.calendars_set:
         canvas.text("Nothing on the calendar today.", px=24)
     else:
         canvas.text("Pick calendars in Configure → Settings to see events here.", px=20)
+    if slip.movie is not None:
+        movie = slip.movie
+        canvas.rule(dashed=True)
+        canvas.text("Today's movie", px=28, bold=True)
+        name = f"{movie.title} ({movie.year})" if movie.year else movie.title
+        canvas.text(name, px=26, bold=True, align="center")
+        details = " \u00b7 ".join(part for part in (movie.when, movie.where) if part)
+        if details:
+            canvas.text(details, px=20, align="center")
+        canvas.space(4)
+        lines = to_ascii(movie.poster, columns_for(width), "photo")
+        canvas.drawing(ascii_art(width, lines))
+        canvas.text(movie.credit, px=16, align="center")
     for name, items in slip.todos:
         canvas.rule(dashed=True)
         canvas.text(name, px=26, bold=True)
@@ -1099,8 +1210,15 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
         canvas.text(f"Headlines \u00b7 {name}", px=24, bold=True, align="center")
         if not items:
             canvas.text("Nothing new in this feed right now.", px=20, align="center")
-        for item in items:
-            canvas.text(f"\u2022 {item.title}", px=22)
+        links = [item.link or "" for item in items]
+        row = qr_row(width, links) if slip.headline_qr and any(links) else None
+        for number, item in enumerate(items, 1):
+            # Numbered when QR codes follow, so each code matches its story.
+            mark = f"{number}." if row is not None else "\u2022"
+            canvas.text(f"{mark} {item.title}", px=22)
+        if row is not None:
+            canvas.space(6)
+            canvas.drawing(row)
     if slip.joke is not None:
         canvas.rule(dashed=True)
         if slip.joke.punchline:

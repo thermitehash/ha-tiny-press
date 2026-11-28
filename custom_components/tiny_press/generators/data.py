@@ -22,6 +22,7 @@ FILES = (
     "stories.json",
     "vocab.json",
     "observances.json",
+    "pictures.json",
 )
 
 

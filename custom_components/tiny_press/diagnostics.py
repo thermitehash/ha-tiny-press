@@ -13,7 +13,7 @@ from .coordinator import TinyPressConfigEntry
 
 TO_REDACT = {CONF_HOST}
 # Profiles hold a child's name and interests.
-TO_REDACT_PEOPLE = {"name", "interests", "profile"}
+TO_REDACT_PEOPLE = {"name", "interests", "profile", "tmdb_api_key"}
 
 
 async def async_get_config_entry_diagnostics(

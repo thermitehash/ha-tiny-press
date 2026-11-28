@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from functools import partial
+import io
 import logging
 from pathlib import Path
 import re
@@ -23,6 +24,7 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
+from PIL import Image
 import voluptuous as vol
 
 from . import jobs
@@ -44,11 +46,13 @@ from .const import (
     CONF_HOLIDAY_GROUPS,
     CONF_MORNING_BOTTOM,
     CONF_MORNING_FEED,
+    CONF_MORNING_QR,
     CONF_PAPER_WIDTH,
     CONF_QUOTE_FEED,
     CONF_SCHOOL_DAY,
     CONF_SECULAR_DAYS,
     CONF_THEME,
+    CONF_TMDB_KEY,
     CONF_TODOS,
     CONF_WEATHER,
     DOMAIN,
@@ -67,13 +71,22 @@ from .const import (
 )
 from .coordinator import PrintJob, TinyPressConfigEntry, TinyPressCoordinator
 from .fetch import (
+    TMDB_CREDIT,
     FetchError,
     async_fetch_feed,
     async_live_quote,
+    async_movie_poster,
     feeds_from_options,
     find_feed,
 )
-from .generators import history, morning, observances, spelling, sudoku as sudoku_gen
+from .generators import (
+    history,
+    morning,
+    movies,
+    observances,
+    spelling,
+    sudoku as sudoku_gen,
+)
 from .generators.feeds import MAX_ITEMS, WIKIQUOTE_CREDIT
 from .generators.jokes import Joke, pick_themed
 from .generators.story import pick_offline
@@ -210,6 +223,23 @@ PRINT_TEXT_SCHEMA = vol.Schema(
     }
 )
 PRINT_IMAGE_SCHEMA = vol.Schema({**ENTRY_FIELD, vol.Required(ATTR_PATH): cv.string})
+ATTR_CAMERA = "camera"
+ATTR_PICTURE = "picture"
+ATTR_STYLE = "style"
+ASCII_STYLES = ("auto", "photo", "line")
+PRINT_ASCII_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            **ENTRY_FIELD,
+            vol.Exclusive(ATTR_PATH, "source"): cv.string,
+            vol.Exclusive(ATTR_CAMERA, "source"): cv.entity_domain("camera"),
+            vol.Exclusive(ATTR_PICTURE, "source"): cv.string,
+            vol.Optional(ATTR_TITLE): vol.All(cv.string, vol.Length(max=60)),
+            vol.Optional(ATTR_STYLE, default="auto"): vol.In(ASCII_STYLES),
+        }
+    ),
+    cv.has_at_least_one_key(ATTR_PATH, ATTR_CAMERA, ATTR_PICTURE),
+)
 
 
 def normalize_difficulty(value: str | None, default: Difficulty) -> Difficulty:
@@ -793,6 +823,41 @@ async def _morning_quote(
     return picked
 
 
+async def _todays_movie(
+    hass: HomeAssistant,
+    coordinator: TinyPressCoordinator,
+    raw_events: dict[str, list[dict[str, Any]]],
+    today: date,
+) -> morning.TodaysMovie | None:
+    """Find a movie outing today and fetch its poster (needs a TMDB key)."""
+    key = coordinator.config_entry.options.get(CONF_TMDB_KEY)
+    if not key:
+        return None
+    found = morning.movie_event(raw_events, today, dt_util.as_local)
+    if found is None:
+        return None
+    item, when = found
+    outing = movies.detect(item)
+    if outing is None:
+        return None
+    poster = await async_movie_poster(hass, key, outing, today)
+    if poster is None:
+        return None
+    try:
+        image = await hass.async_add_executor_job(_load_picture, poster.image)
+    except OSError:
+        _LOGGER.info("Couldn't read the poster for %s", poster.title)
+        return None
+    return morning.TodaysMovie(
+        poster.title,
+        poster.year,
+        when,
+        morning.short_location(item.get("location")),
+        image,
+        TMDB_CREDIT,
+    )
+
+
 async def _morning_headlines(
     hass: HomeAssistant, coordinator: TinyPressCoordinator
 ) -> tuple[str, tuple] | None:
@@ -892,6 +957,7 @@ async def async_morning_slip(
         except HomeAssistantError as err:
             _LOGGER.info("Couldn't read calendars for the morning slip: %s", err)
     events, more = morning.build_events(raw_events, today, dt_util.as_local)
+    movie = await _todays_movie(hass, coordinator, raw_events, today)
 
     raw_todos: dict[str, tuple[str, list[dict[str, Any]]]] = {}
     for entity in options.get(CONF_TODOS) or []:
@@ -971,6 +1037,8 @@ async def async_morning_slip(
         quote=quote,
         word=word,
         headlines=headlines,
+        headline_qr=bool(coordinator.config_entry.options.get(CONF_MORNING_QR, True)),
+        movie=movie,
         calendars_set=bool(calendars),
         banner=banner,
         also=also,
@@ -1221,6 +1289,55 @@ def _coordinator(hass: HomeAssistant, call: ServiceCall) -> TinyPressCoordinator
     return entries[0].runtime_data
 
 
+MAX_PICTURE_PX = 1600  # big photos are shrunk first: ASCII needs few pixels
+
+
+def _load_picture(data: bytes | Path) -> Image.Image:
+    """Open a picture (executor), shrunk to a workable size."""
+    with Image.open(io.BytesIO(data) if isinstance(data, bytes) else data) as img:
+        img.load()
+        picture = img.convert("RGB")
+    picture.thumbnail((MAX_PICTURE_PX, MAX_PICTURE_PX))
+    return picture
+
+
+async def async_camera_snapshot(hass: HomeAssistant, entity_id: str) -> bytes:
+    """Return a still image from a camera entity."""
+    from homeassistant.components.camera import async_get_image  # noqa: PLC0415
+
+    return (await async_get_image(hass, entity_id)).content
+
+
+async def async_ascii_source(
+    hass: HomeAssistant, data: dict[str, Any]
+) -> Image.Image | str:
+    """Get the picture for an ASCII art print: a file, a camera or a bundled one."""
+    if name := data.get(ATTR_PICTURE):
+        key = str(name).strip().lower().replace(" ", "_")
+        if key not in observances.picture_names():
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="picture_not_found",
+                translation_placeholders={
+                    "name": str(name),
+                    "names": ", ".join(observances.picture_names()),
+                },
+            )
+        return key
+    if camera := data.get(ATTR_CAMERA):
+        try:
+            content = await async_camera_snapshot(hass, camera)
+        except HomeAssistantError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="camera_failed",
+                translation_placeholders={"camera": camera},
+            ) from err
+        return await hass.async_add_executor_job(_load_picture, content)
+    path = await hass.async_add_executor_job(resolve_image_path, hass, data[ATTR_PATH])
+    return await hass.async_add_executor_job(_load_picture, path)
+
+
 def resolve_image_path(hass: HomeAssistant, raw: str) -> Path:
     """Allow only files under /media (media dirs) or /config/www."""
     path = Path(raw)
@@ -1394,6 +1511,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return await coordinator.async_print(jobs.image_job(path))
 
+    async def handle_print_ascii(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call)
+        source = await async_ascii_source(hass, call.data)
+        job = jobs.ascii_art_job(
+            source, call.data.get(ATTR_TITLE), call.data[ATTR_STYLE]
+        )
+        return await coordinator.async_print(job)
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_PREVIEW,
@@ -1411,6 +1536,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         ("print_feed", handle_print_feed, PRINT_FEED_SCHEMA),
         (SERVICE_PRINT_TEXT, handle_print_text, PRINT_TEXT_SCHEMA),
         (SERVICE_PRINT_IMAGE, handle_print_image, PRINT_IMAGE_SCHEMA),
+        ("print_ascii_art", handle_print_ascii, PRINT_ASCII_SCHEMA),
     ):
         hass.services.async_register(
             DOMAIN,

@@ -2,6 +2,7 @@
   "domain": "tiny_press",
   "name": "Tiny Press",
   "after_dependencies": [
+    "camera",
     "ai_task",
     "weather",
     "calendar",
@@ -41,6 +42,8 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/thermitehash/ha-tiny-press/issues",
-  "requirements": [],
-  "version": "0.13.0"
+  "requirements": [
+    "segno==1.6.6"
+  ],
+  "version": "0.14.0"
 }

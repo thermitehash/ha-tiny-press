@@ -33,6 +33,7 @@ class Event:
     title: str
     all_day: bool
     sort_key: tuple[int, str]
+    location: str = ""  # shortened to one line; empty when not set
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +82,43 @@ def pick_word(seed: int, recent: list[int] | None = None) -> Word:
 
 
 @dataclass(frozen=True, slots=True)
+class TodaysMovie:
+    """A movie on today's calendar, matched to a film with a poster."""
+
+    title: str  # the film's title as the movie database lists it
+    year: str
+    when: str  # "1:30 PM" ("" for all-day)
+    where: str  # the cinema, shortened to one line
+    poster: Any  # a PIL image
+    credit: str
+
+
+def movie_event(
+    raw: dict[str, list[dict[str, Any]]], day: date, to_local: Any
+) -> tuple[dict[str, Any], str] | None:
+    """Today's first movie outing and its start time label, or None."""
+    from .movies import detect  # noqa: PLC0415
+
+    found = []
+    for items in raw.values():
+        for item in items:
+            if detect(item) is None:
+                continue
+            start = str(item.get("start") or "")
+            if "T" not in start:
+                found.append(("", "", item))
+                continue
+            moment = datetime.fromisoformat(start.replace("Z", "+00:00"))
+            local = to_local(moment) if moment.tzinfo else moment
+            if local.date() == day:
+                found.append((local.strftime("%H:%M"), _time_label(local), item))
+    if not found:
+        return None
+    _key, when, item = min(found, key=lambda f: f[0] or "99")
+    return item, when
+
+
+@dataclass(frozen=True, slots=True)
 class MorningSlip:
     """Everything on the slip."""
 
@@ -94,10 +132,35 @@ class MorningSlip:
     quote: Quote | None = None
     word: Word | None = None
     headlines: tuple[str, tuple[FeedItem, ...]] | None = None  # (feed, items)
+    headline_qr: bool = False  # a row of QR codes under the headlines
+    movie: TodaysMovie | None = None  # a movie outing today, with its poster
     calendars_set: bool = True
     notes: tuple[str, ...] = field(default=())
     banner: Observance | None = None  # today's recognized day
     also: tuple[str, ...] = ()  # other days recognized today
+
+
+MAX_LOCATION = 60
+
+
+def short_location(value: Any) -> str:
+    """One short line for an event's location ("" when there is none).
+
+    Calendars often hold a full postal address over several lines, or a
+    meeting link. Keep the first line, drop a trailing country, and keep at
+    most the first two comma-separated parts ("12 Oak St, Springfield").
+    """
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    first = text.splitlines()[0]
+    parts = [p.strip() for p in first.split(",") if p.strip()]
+    if len(parts) > 2:
+        parts = parts[:2]
+    short = " ".join(", ".join(parts).split())
+    if len(short) > MAX_LOCATION:
+        short = short[: MAX_LOCATION - 1].rstrip() + "\u2026"
+    return short
 
 
 def _time_label(moment: datetime) -> str:
@@ -126,16 +189,17 @@ def build_events(
             if key in seen:
                 continue
             seen.add(key)
+            where = short_location(item.get("location"))
             if "T" not in start:  # all-day: a plain date
-                events.append(Event("All day", title, True, (0, title.lower())))
+                events.append(Event("All day", title, True, (0, title.lower()), where))
                 continue
             moment = datetime.fromisoformat(start.replace("Z", "+00:00"))
             local = to_local(moment) if moment.tzinfo else moment
             if local.date() < day:  # started yesterday, still going
-                events.append(Event("Ongoing", title, False, (1, "00:00")))
+                events.append(Event("Ongoing", title, False, (1, "00:00"), where))
                 continue
             stamp = local.time().strftime("%H:%M")
-            events.append(Event(_time_label(local), title, False, (2, stamp)))
+            events.append(Event(_time_label(local), title, False, (2, stamp), where))
     events.sort(key=lambda e: e.sort_key)
     return tuple(events[:MAX_EVENTS]), max(0, len(events) - MAX_EVENTS)
 

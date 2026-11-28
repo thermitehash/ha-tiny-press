@@ -88,6 +88,38 @@ print_image:
       selector:
         text:
 
+print_ascii_art:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: tiny_press
+    path:
+      example: /media/photos/dog.jpg
+      selector:
+        text:
+    camera:
+      selector:
+        entity:
+          domain: camera
+    picture:
+      example: rocket
+      selector:
+        text:
+    style:
+      default: auto
+      selector:
+        select:
+          translation_key: ascii_style
+          options:
+            - auto
+            - photo
+            - line
+    title:
+      example: Our backyard
+      selector:
+        text:
+
 preview:
   fields:
     config_entry_id:
