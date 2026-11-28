@@ -11,7 +11,7 @@ A Home Assistant integration that turns an Epson receipt printer into a househol
 - **Home Assistant:** 2026.11.0 or newer
 - **Nothing prints on a schedule.** Tiny Press ships no schedules or time-based automations. The only automatic printing is feed auto-print, which is off until you switch it on for a feed.
 
-> **Status: v0.14.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
+> **Status: v0.14.1.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
 
 <!-- Screenshot placeholders -->
 <!-- ![Device page](docs/images/device.png) -->
@@ -43,11 +43,11 @@ If DHCP discovery sees an Epson device that answers receipt-printer status reque
 | AI task entity | none | Optional. Any `ai_task` entity (for example the Anthropic integration's). Writes bedtime stories. Without it, bundled stories print instead. |
 | Weather entity | none | Used by the Weather print and the morning slip. Not needed if you only have one weather entity. |
 | Morning slip calendars | none | Today's events from these calendars print on the morning slip, each with a short one-line address under it when the event has a location |
-| TMDB API key (movie posters) | none | Optional. When one of today's events is a movie, the slip prints its poster as full-width ASCII art (see below). A free key comes from themoviedb.org → Settings → API; either the API key or the read access token works |
+| TMDB API key (movie posters) | none | Optional. When one of today's events is a movie, the slip prints its poster (see below). A free key comes from themoviedb.org → Settings → API; either the API key or the read access token works |
 | Morning slip to-do lists | none | Optional: unchecked items print as checkboxes |
 | Morning slip headlines | none | A feed whose 3 newest headlines print on the morning slip, above its bottom. Leave empty for none |
 | QR codes under the headlines | on | A row of small QR codes under the morning headlines, numbered to match them (three across on 80 mm paper, two on 58 mm), to open a story on your phone |
-| Bottom of the morning slip | joke | Joke, fun fact, quote of the day, vocabulary word, small sudoku or nothing |
+| Bottom of the morning slip | joke | Joke, fun fact, quote of the day, vocabulary word (the same all day, never repeated within a year), small sudoku or nothing |
 | Bottom of the slip: content source | Online | **Online** uses live sources where one exists (today: Wikiquote's quote of the day for the Quote bottom, credited), falling back to the bundled content. **A feed** takes the quote from the Quote feed (newest item: summary as the quote, title as the author). **Local** uses bundled content only, with no internet |
 | Auto-print quiet hours | 9 PM–7 AM, skip | No feed auto-prints during these hours. Items that arrive then are skipped, or printed when quiet hours end (up to 3 per feed) |
 | Use AI for jokes and fun facts | off | Off: jokes and facts come from bundled, human-written lists (facts from NOAA, NASA and the National Park Service, with credits). On: the AI is asked first. |
@@ -260,7 +260,7 @@ action: tiny_press.print_morning_slip
 
 Prints today's date, weather, calendar events (with a short address under any event that has a location), optional to-dos, optional headlines with a row of QR codes, and the bottom section you chose.
 
-**Movie days.** With a TMDB API key set, an event counts as a movie when its title says so ("Movie - Wicked", "Movie: Dune", "Family movie night: Moana 2", 🎬) or its location is a cinema (AMC, Regal, Cinemark, Marcus, IMAX, Alamo Drafthouse, "cinema", "drive-in"). The slip then adds a **Today's movie** section after the day's events: the film's title, the showtime and cinema, and its poster as full-width ASCII art, credited "Poster from TMDB". The film is looked up on The Movie Database by title. At a cinema, it has to be a recent release (so a new film wins over an older one with the same name). If no film matches confidently, the slip prints without a poster. Posters are fetched when the slip prints and are never stored or bundled. This product uses the TMDB API but is not endorsed or certified by TMDB. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
+**Movie days.** With a TMDB API key set, an event counts as a movie when its title says so ("Movie - Wicked", "Movie: Dune", "Family movie night: Moana 2", 🎬) or its location is a cinema (AMC, Regal, Cinemark, Marcus, IMAX, Alamo Drafthouse, "cinema", "drive-in"). The slip then adds a **Today's movie** section after the day's events: the film's title, the showtime and cinema, and the film's poster, printed full width and credited "Poster from TMDB". The film is looked up on The Movie Database by title. At a cinema, it has to be a recent release (so a new film wins over an older one with the same name). If no film matches confidently, the slip prints without a poster. Posters are fetched when the slip prints and are never stored or bundled. This product uses the TMDB API but is not endorsed or certified by TMDB. It's manual only, and it doesn't count toward kid-mode limits. Kid-mode dashboard cards may print one a day.
 
 ### `tiny_press.print_history`
 

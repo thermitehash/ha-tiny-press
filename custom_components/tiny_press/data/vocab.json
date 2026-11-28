@@ -5,15 +5,91 @@
   "definition": "make less active or intense"
  },
  {
+  "word": "aberration",
+  "pos": "noun",
+  "definition": "a state or condition markedly different from the norm"
+ },
+ {
+  "word": "abhor",
+  "pos": "verb",
+  "definition": "find repugnant",
+  "example": "She abhors cats"
+ },
+ {
+  "word": "abject",
+  "pos": "adjective",
+  "definition": "of the most contemptible kind",
+  "example": "abject cowardice"
+ },
+ {
+  "word": "abridge",
+  "pos": "verb",
+  "definition": "reduce in scope while retaining essential elements"
+ },
+ {
   "word": "abstruse",
   "pos": "adjective",
   "definition": "difficult to penetrate; incomprehensible to one of ordinary understanding or knowledge",
   "example": "the professor's lectures were so abstruse that students tended to avoid them"
  },
  {
+  "word": "accolade",
+  "pos": "noun",
+  "definition": "a tangible symbol signifying approval or distinction"
+ },
+ {
+  "word": "acquiesce",
+  "pos": "verb",
+  "definition": "to agree or express agreement"
+ },
+ {
   "word": "acrimony",
   "pos": "noun",
   "definition": "a rough and bitter manner"
+ },
+ {
+  "word": "acumen",
+  "pos": "noun",
+  "definition": "a tapering point"
+ },
+ {
+  "word": "adamant",
+  "pos": "adjective",
+  "definition": "impervious to pleas, persuasion, requests, reason",
+  "example": "he is adamant in his refusal to change his mind"
+ },
+ {
+  "word": "admonish",
+  "pos": "verb",
+  "definition": "advise or counsel in terms of someone's behavior"
+ },
+ {
+  "word": "adroit",
+  "pos": "adjective",
+  "definition": "quick or skillful or adept in action or thought",
+  "example": "an exceptionally adroit pianist"
+ },
+ {
+  "word": "adulation",
+  "pos": "noun",
+  "definition": "servile flattery; exaggerated and hypocritical praise"
+ },
+ {
+  "word": "adversity",
+  "pos": "noun",
+  "definition": "a state of misfortune or affliction",
+  "example": "debt-ridden farmers struggling with adversity"
+ },
+ {
+  "word": "aesthetic",
+  "pos": "adjective",
+  "definition": "relating to or dealing with the subject of aesthetics"
+ },
+ {
+  "word": "affable",
+  "pos": "adjective",
+  "definition": "diffusing warmth and friendliness",
+  "example": "an affable smile"
  },
  {
   "word": "alacrity",
@@ -22,9 +98,55 @@
   "example": "he accepted with alacrity"
  },
  {
+  "word": "alleviate",
+  "pos": "verb",
+  "definition": "provide physical relief, as from pain"
+ },
+ {
+  "word": "aloof",
+  "pos": "adjective",
+  "definition": "remote in manner",
+  "example": "stood apart with aloof dignity"
+ },
+ {
+  "word": "altruism",
+  "pos": "noun",
+  "definition": "the quality of unselfish concern for the welfare of others"
+ },
+ {
+  "word": "ambiguous",
+  "pos": "adjective",
+  "definition": "open to two or more interpretations; or of uncertain nature or significance; or (often) intended to mislead",
+  "example": "the polling had a complex and equivocal (or ambiguous) message for potential female candidates"
+ },
+ {
+  "word": "ambivalent",
+  "pos": "adjective",
+  "definition": "uncertain or unable to decide about what course to follow",
+  "example": "was ambivalent about having children"
+ },
+ {
   "word": "ameliorate",
   "pos": "verb",
   "definition": "to make better"
+ },
+ {
+  "word": "amiable",
+  "pos": "adjective",
+  "definition": "disposed to please",
+  "example": "an amiable villain with a cocky sidelong grin"
+ },
+ {
+  "word": "amicable",
+  "pos": "adjective",
+  "definition": "characterized by friendship and good will",
+  "example": "an amicable agreement"
+ },
+ {
+  "word": "amorphous",
+  "pos": "adjective",
+  "definition": "having no definite form or distinct shape",
+  "example": "amorphous clouds of insects"
  },
  {
   "word": "anachronism",
@@ -32,9 +154,25 @@
   "definition": "something located at a time when it could not have existed or occurred"
  },
  {
+  "word": "anecdote",
+  "pos": "noun",
+  "definition": "short account of an incident (especially a biographical one)"
+ },
+ {
+  "word": "animosity",
+  "pos": "noun",
+  "definition": "a feeling of ill will arousing active hostility"
+ },
+ {
   "word": "anomaly",
   "pos": "noun",
   "definition": "deviation from the normal or common order or form or rule"
+ },
+ {
+  "word": "antagonize",
+  "pos": "verb",
+  "definition": "provoke the hostility of",
+  "example": "Don't antagonize your boss"
  },
  {
   "word": "antipathy",
@@ -47,10 +185,44 @@
   "definition": "an absence of emotion or enthusiasm"
  },
  {
+  "word": "apprehensive",
+  "pos": "adjective",
+  "definition": "quick to understand",
+  "example": "a kind and apprehensive friend"
+ },
+ {
+  "word": "arbitrary",
+  "pos": "adjective",
+  "definition": "based on or subject to individual discretion or preference or sometimes impulse or caprice",
+  "example": "an arbitrary decision"
+ },
+ {
+  "word": "archaic",
+  "pos": "adjective",
+  "definition": "so extremely old as seeming to belong to an earlier period",
+  "example": "archaic laws"
+ },
+ {
   "word": "arduous",
   "pos": "adjective",
   "definition": "characterized by effort to the point of exhaustion; especially physical effort",
   "example": "worked their arduous way up the mining valley"
+ },
+ {
+  "word": "articulate",
+  "pos": "adjective",
+  "definition": "expressing yourself easily or characterized by clear expressive language",
+  "example": "articulate speech"
+ },
+ {
+  "word": "ascertain",
+  "pos": "verb",
+  "definition": "establish after a calculation, investigation, experiment, survey, or study"
+ },
+ {
+  "word": "aspire",
+  "pos": "verb",
+  "definition": "have an ambitious plan or a lofty goal"
  },
  {
   "word": "assiduous",
@@ -59,10 +231,28 @@
   "example": "her assiduous attempts to learn French"
  },
  {
+  "word": "astute",
+  "pos": "adjective",
+  "definition": "marked by practical hardheaded intelligence",
+  "example": "an astute tenant always reads the small print in a lease"
+ },
+ {
   "word": "audacious",
   "pos": "adjective",
   "definition": "invulnerable to fear or intimidation",
   "example": "audacious explorers"
+ },
+ {
+  "word": "augment",
+  "pos": "verb",
+  "definition": "enlarge or increase",
+  "example": "The recent speech of the president augmented tensions in the Near East"
+ },
+ {
+  "word": "auspicious",
+  "pos": "adjective",
+  "definition": "auguring favorable circumstances and good luck",
+  "example": "an auspicious beginning for the campaign"
  },
  {
   "word": "austere",
@@ -70,9 +260,25 @@
   "definition": "severely simple"
  },
  {
+  "word": "authentic",
+  "pos": "adjective",
+  "definition": "conforming to fact and therefore worthy of belief",
+  "example": "an authentic account by an eyewitness"
+ },
+ {
+  "word": "aversion",
+  "pos": "noun",
+  "definition": "a feeling of intense dislike"
+ },
+ {
   "word": "banal",
   "pos": "adjective",
   "definition": "repeated too often; overfamiliar through overuse"
+ },
+ {
+  "word": "beguile",
+  "pos": "verb",
+  "definition": "influence by slyness"
  },
  {
   "word": "belligerent",
@@ -87,6 +293,34 @@
   "example": "a benevolent society"
  },
  {
+  "word": "benign",
+  "pos": "adjective",
+  "definition": "not dangerous to health; not recurrent or progressive (especially of a tumor)"
+ },
+ {
+  "word": "bequeath",
+  "pos": "verb",
+  "definition": "leave or give by will after one's death",
+  "example": "My aunt bequeathed me all her jewelry"
+ },
+ {
+  "word": "berate",
+  "pos": "verb",
+  "definition": "censure severely or angrily"
+ },
+ {
+  "word": "blithe",
+  "pos": "adjective",
+  "definition": "lacking or showing a lack of due concern",
+  "example": "spoke with blithe ignorance of the true situation"
+ },
+ {
+  "word": "boisterous",
+  "pos": "adjective",
+  "definition": "noisy and lacking in restraint or discipline",
+  "example": "a boisterous crowd"
+ },
+ {
   "word": "bolster",
   "pos": "verb",
   "definition": "support and strengthen",
@@ -98,10 +332,33 @@
   "definition": "ostentatiously lofty in style"
  },
  {
+  "word": "brevity",
+  "pos": "noun",
+  "definition": "the use of brief expressions"
+ },
+ {
+  "word": "brusque",
+  "pos": "adjective",
+  "definition": "marked by rude or peremptory shortness",
+  "example": "try to cultivate a less brusque manner"
+ },
+ {
+  "word": "buoyant",
+  "pos": "adjective",
+  "definition": "tending to float on a liquid or rise in air or gas",
+  "example": "buoyant balloons"
+ },
+ {
   "word": "burgeon",
   "pos": "verb",
   "definition": "grow and flourish",
   "example": "a militant party burgeons in India"
+ },
+ {
+  "word": "cacophonous",
+  "pos": "adjective",
+  "definition": "having an unpleasant sound",
+  "example": "as cacophonous as a henyard"
  },
  {
   "word": "cacophony",
@@ -112,6 +369,17 @@
   "word": "cajole",
   "pos": "verb",
   "definition": "influence or urge by gentle urging, caressing, or flattering"
+ },
+ {
+  "word": "callous",
+  "pos": "adjective",
+  "definition": "emotionally hardened",
+  "example": "a callous indifference to suffering"
+ },
+ {
+  "word": "camaraderie",
+  "pos": "noun",
+  "definition": "the quality of affording easy familiarity and sociability"
  },
  {
   "word": "candor",
@@ -136,9 +404,19 @@
   "example": "caustic jokes about political assassination, talk-show hosts and medical ethics"
  },
  {
+  "word": "censure",
+  "pos": "verb",
+  "definition": "rebuke formally"
+ },
+ {
   "word": "chicanery",
   "pos": "noun",
   "definition": "the use of tricks to deceive someone (usually to extract money from them)"
+ },
+ {
+  "word": "chronicle",
+  "pos": "noun",
+  "definition": "a record or narrative description of past events"
  },
  {
   "word": "circumspect",
@@ -153,10 +431,52 @@
   "example": "clandestine intelligence operations"
  },
  {
+  "word": "clemency",
+  "pos": "noun",
+  "definition": "good weather with comfortable temperatures"
+ },
+ {
+  "word": "coalesce",
+  "pos": "verb",
+  "definition": "mix together different elements"
+ },
+ {
+  "word": "coerce",
+  "pos": "verb",
+  "definition": "to cause to do through pressure or necessity, by physical, moral or intellectual means"
+ },
+ {
   "word": "cogent",
   "pos": "adjective",
   "definition": "powerfully persuasive",
   "example": "a cogent argument"
+ },
+ {
+  "word": "cognizant",
+  "pos": "adjective",
+  "definition": "(sometimes followed by ‘of’) having or showing knowledge or understanding or realization or perception"
+ },
+ {
+  "word": "coherent",
+  "pos": "adjective",
+  "definition": "marked by an orderly, logical, and aesthetically consistent relation of parts",
+  "example": "a coherent argument"
+ },
+ {
+  "word": "collaborate",
+  "pos": "verb",
+  "definition": "work together on a common enterprise or project"
+ },
+ {
+  "word": "commend",
+  "pos": "verb",
+  "definition": "express approbation of"
+ },
+ {
+  "word": "compelling",
+  "pos": "adjective",
+  "definition": "driving or forcing",
+  "example": "compelling ambition"
  },
  {
   "word": "complacent",
@@ -165,10 +485,26 @@
   "example": "he had become complacent after years of success"
  },
  {
+  "word": "compliant",
+  "pos": "adjective",
+  "definition": "inclined to comply",
+  "example": "children compliant with the parental will"
+ },
+ {
+  "word": "conciliatory",
+  "pos": "adjective",
+  "definition": "making or willing to make concessions"
+ },
+ {
   "word": "concise",
   "pos": "adjective",
   "definition": "expressing much in few words",
   "example": "a concise explanation"
+ },
+ {
+  "word": "concur",
+  "pos": "verb",
+  "definition": "be in accord; be in agreement"
  },
  {
   "word": "condone",
@@ -177,9 +513,50 @@
   "example": "She condoned her husband's occasional infidelities"
  },
  {
+  "word": "conducive",
+  "pos": "adjective",
+  "definition": "tending to bring about; being partly responsible for",
+  "example": "working conditions are not conducive to productivity"
+ },
+ {
+  "word": "confound",
+  "pos": "verb",
+  "definition": "be confusing or perplexing to; cause to be unable to think clearly"
+ },
+ {
+  "word": "conjecture",
+  "pos": "noun",
+  "definition": "a hypothesis that has been formed by speculating or conjecturing (usually with little hard evidence)",
+  "example": "he dismissed it as mere conjecture"
+ },
+ {
+  "word": "conscientious",
+  "pos": "adjective",
+  "definition": "characterized by extreme care and great effort",
+  "example": "conscientious application to the work at hand"
+ },
+ {
+  "word": "consensus",
+  "pos": "noun",
+  "definition": "agreement in the judgment or opinion reached by a group as a whole",
+  "example": "the lack of consensus reflected differences in theoretical positions"
+ },
+ {
+  "word": "contemplate",
+  "pos": "verb",
+  "definition": "look at thoughtfully; observe deep in thought",
+  "example": "contemplate one's navel"
+ },
+ {
   "word": "conundrum",
   "pos": "noun",
   "definition": "a difficult problem"
+ },
+ {
+  "word": "convivial",
+  "pos": "adjective",
+  "definition": "occupied with or fond of the pleasures of good company",
+  "example": "a convivial atmosphere at the reunion"
  },
  {
   "word": "copious",
@@ -188,9 +565,21 @@
   "example": "she took copious notes"
  },
  {
+  "word": "cordial",
+  "pos": "adjective",
+  "definition": "diffusing warmth and friendliness",
+  "example": "cordial relations"
+ },
+ {
   "word": "corroborate",
   "pos": "verb",
   "definition": "establish or strengthen as with new evidence or facts"
+ },
+ {
+  "word": "covert",
+  "pos": "adjective",
+  "definition": "secret or hidden; not openly practiced or engaged in or shown or avowed",
+  "example": "covert funding for the rebels"
  },
  {
   "word": "credulous",
@@ -199,10 +588,32 @@
   "example": "the gimmick would convince none but the most credulous"
  },
  {
+  "word": "cryptic",
+  "pos": "adjective",
+  "definition": "of an obscure nature",
+  "example": "the new insurance policy is written without cryptic or mysterious terms"
+ },
+ {
+  "word": "culpable",
+  "pos": "adjective",
+  "definition": "deserving blame or censure as being wrong or evil or injurious",
+  "example": "culpable negligence"
+ },
+ {
   "word": "cursory",
   "pos": "adjective",
   "definition": "hasty and without attention to detail; not thorough",
   "example": "a casual (or cursory) inspection failed to reveal the house's structural flaws"
+ },
+ {
+  "word": "cynical",
+  "pos": "adjective",
+  "definition": "believing the worst of human nature and motives; having a sneering disbelief in e.g. selflessness of others"
+ },
+ {
+  "word": "daunting",
+  "pos": "adjective",
+  "definition": "discouraging through fear"
  },
  {
   "word": "dearth",
@@ -210,14 +621,35 @@
   "definition": "an acute insufficiency"
  },
  {
+  "word": "debacle",
+  "pos": "noun",
+  "definition": "a sudden and violent collapse"
+ },
+ {
   "word": "debilitate",
   "pos": "verb",
   "definition": "make weak"
  },
  {
+  "word": "decadent",
+  "pos": "adjective",
+  "definition": "luxuriously self-indulgent",
+  "example": "I spent a decadent day at a spa"
+ },
+ {
+  "word": "decipher",
+  "pos": "verb",
+  "definition": "convert code into ordinary language"
+ },
+ {
   "word": "decorum",
   "pos": "noun",
   "definition": "propriety in manners and conduct"
+ },
+ {
+  "word": "defer",
+  "pos": "verb",
+  "definition": "hold back to a later time"
  },
  {
   "word": "deference",
@@ -226,10 +658,21 @@
   "example": "his deference to her wishes was very flattering"
  },
  {
+  "word": "deft",
+  "pos": "adjective",
+  "definition": "skillful in physical movements; especially of the hands",
+  "example": "a deft waiter"
+ },
+ {
   "word": "deleterious",
   "pos": "adjective",
   "definition": "harmful to living things",
   "example": "deleterious chemical additives"
+ },
+ {
+  "word": "delineate",
+  "pos": "verb",
+  "definition": "show the form or outline of"
  },
  {
   "word": "demagogue",
@@ -237,10 +680,43 @@
   "definition": "a political leader who seeks support by appealing to popular passions and prejudices"
  },
  {
+  "word": "denounce",
+  "pos": "verb",
+  "definition": "speak out against",
+  "example": "He denounced the Nazis"
+ },
+ {
+  "word": "deplete",
+  "pos": "verb",
+  "definition": "use up (resources or materials)"
+ },
+ {
   "word": "deride",
   "pos": "verb",
   "definition": "treat or speak of with contempt",
   "example": "He derided his student's attempt to solve the biggest problem in mathematics"
+ },
+ {
+  "word": "despondent",
+  "pos": "adjective",
+  "definition": "without or almost without hope",
+  "example": "despondent about his failure"
+ },
+ {
+  "word": "deter",
+  "pos": "verb",
+  "definition": "try to prevent; show opposition to"
+ },
+ {
+  "word": "devious",
+  "pos": "adjective",
+  "definition": "indirect in departing from the accepted or proper way; misleading",
+  "example": "used devious means to achieve success"
+ },
+ {
+  "word": "dexterity",
+  "pos": "noun",
+  "definition": "adroitness in using the hands"
  },
  {
   "word": "diatribe",
@@ -259,6 +735,22 @@
   "example": "she was diffident when offering a comment on the professor's lecture"
  },
  {
+  "word": "digress",
+  "pos": "verb",
+  "definition": "lose clarity or turn aside especially from the main subject of attention or course of argument in writing, thinking, or speaking",
+  "example": "She always digresses when telling a story"
+ },
+ {
+  "word": "dilapidated",
+  "pos": "adjective",
+  "definition": "in deplorable condition"
+ },
+ {
+  "word": "dilemma",
+  "pos": "noun",
+  "definition": "state of uncertainty or perplexity especially as requiring a choice between equally unfavorable options"
+ },
+ {
   "word": "diligent",
   "pos": "adjective",
   "definition": "quietly and steadily persevering especially in detail or exactness",
@@ -268,6 +760,16 @@
   "word": "discern",
   "pos": "verb",
   "definition": "detect with the senses"
+ },
+ {
+  "word": "discord",
+  "pos": "noun",
+  "definition": "lack of agreement or harmony"
+ },
+ {
+  "word": "disdain",
+  "pos": "noun",
+  "definition": "lack of respect accompanied by a feeling of intense dislike"
  },
  {
   "word": "disparage",
@@ -282,14 +784,52 @@
   "example": "such disparate attractions as grand opera and game fishing"
  },
  {
+  "word": "disseminate",
+  "pos": "verb",
+  "definition": "cause to become widely known"
+ },
+ {
+  "word": "divergent",
+  "pos": "adjective",
+  "definition": "diverging from another or from a standard",
+  "example": "a divergent opinion"
+ },
+ {
+  "word": "docile",
+  "pos": "adjective",
+  "definition": "willing to be taught or led or supervised or directed",
+  "example": "the docile masses of an enslaved nation"
+ },
+ {
   "word": "dogmatic",
   "pos": "adjective",
   "definition": "characterized by assertion of unproved or unprovable principles"
  },
  {
+  "word": "dubious",
+  "pos": "adjective",
+  "definition": "fraught with uncertainty or doubt",
+  "example": "dubious about agreeing to go"
+ },
+ {
+  "word": "duplicity",
+  "pos": "noun",
+  "definition": "a fraudulent or duplicitous representation"
+ },
+ {
+  "word": "ebullient",
+  "pos": "adjective",
+  "definition": "joyously unrestrained"
+ },
+ {
   "word": "eclectic",
   "pos": "adjective",
   "definition": "selecting what seems best of various styles or ideas"
+ },
+ {
+  "word": "edify",
+  "pos": "verb",
+  "definition": "make understand"
  },
  {
   "word": "efficacy",
@@ -309,10 +849,15 @@
   "example": "an egregious lie"
  },
  {
-  "word": "elusive",
+  "word": "elated",
   "pos": "adjective",
-  "definition": "difficult to detect or grasp by the mind or analyze",
-  "example": "that elusive thing the soul"
+  "definition": "exultantly proud and joyful; in high spirits",
+  "example": "the elated winner"
+ },
+ {
+  "word": "elicit",
+  "pos": "verb",
+  "definition": "call forth (emotions, feelings, and responses)"
  },
  {
   "word": "eloquent",
@@ -320,9 +865,47 @@
   "definition": "expressing yourself readily, clearly, effectively"
  },
  {
+  "word": "elusive",
+  "pos": "adjective",
+  "definition": "difficult to detect or grasp by the mind or analyze",
+  "example": "that elusive thing the soul"
+ },
+ {
+  "word": "embellish",
+  "pos": "verb",
+  "definition": "add details to"
+ },
+ {
+  "word": "eminent",
+  "pos": "adjective",
+  "definition": "standing above others in quality or position",
+  "example": "eminent members of the community"
+ },
+ {
+  "word": "empathy",
+  "pos": "noun",
+  "definition": "understanding and entering into another's feelings"
+ },
+ {
+  "word": "empirical",
+  "pos": "adjective",
+  "definition": "derived from experiment and observation rather than theory",
+  "example": "an empirical basis for an ethical theory"
+ },
+ {
   "word": "emulate",
   "pos": "verb",
   "definition": "strive to equal or match, especially by imitating"
+ },
+ {
+  "word": "encumber",
+  "pos": "verb",
+  "definition": "restrict (someone or something) so as to make free movement difficult"
+ },
+ {
+  "word": "endorse",
+  "pos": "verb",
+  "definition": "be behind; approve of"
  },
  {
   "word": "enervate",
@@ -330,15 +913,42 @@
   "definition": "weaken mentally or morally"
  },
  {
+  "word": "engender",
+  "pos": "verb",
+  "definition": "call forth"
+ },
+ {
+  "word": "enhance",
+  "pos": "verb",
+  "definition": "increase the level of",
+  "example": "This will enhance your enjoyment"
+ },
+ {
   "word": "enigma",
   "pos": "noun",
   "definition": "something that baffles understanding and cannot be explained"
+ },
+ {
+  "word": "entice",
+  "pos": "verb",
+  "definition": "provoke someone to do something through (often false or exaggerated) promises or persuasion"
+ },
+ {
+  "word": "enumerate",
+  "pos": "verb",
+  "definition": "specify individually",
+  "example": "She enumerated the many obstacles she had encountered"
  },
  {
   "word": "ephemeral",
   "pos": "adjective",
   "definition": "lasting a very short time",
   "example": "the ephemeral joys of childhood"
+ },
+ {
+  "word": "epitome",
+  "pos": "noun",
+  "definition": "a standard or typical example"
  },
  {
   "word": "equanimity",
@@ -351,6 +961,11 @@
   "pos": "adjective",
   "definition": "open to two or more interpretations; or of uncertain nature or significance; or (often) intended to mislead",
   "example": "an equivocal statement"
+ },
+ {
+  "word": "eradicate",
+  "pos": "verb",
+  "definition": "destroy completely, as if down to the roots"
  },
  {
   "word": "erudite",
@@ -370,9 +985,25 @@
   "definition": "a formal expression of praise for someone who has died recently"
  },
  {
+  "word": "euphoria",
+  "pos": "noun",
+  "definition": "a feeling of great (usually exaggerated) elation"
+ },
+ {
+  "word": "evanescent",
+  "pos": "adjective",
+  "definition": "tending to vanish like vapor",
+  "example": "evanescent beauty"
+ },
+ {
   "word": "exacerbate",
   "pos": "verb",
   "definition": "make worse"
+ },
+ {
+  "word": "exasperate",
+  "pos": "verb",
+  "definition": "exasperate or irritate"
  },
  {
   "word": "exculpate",
@@ -386,9 +1017,20 @@
   "example": "exemplary behavior"
  },
  {
+  "word": "exhort",
+  "pos": "verb",
+  "definition": "spur on or encourage especially by cheers and shouts"
+ },
+ {
   "word": "exonerate",
   "pos": "verb",
   "definition": "pronounce not guilty of criminal charges"
+ },
+ {
+  "word": "exorbitant",
+  "pos": "adjective",
+  "definition": "greatly exceeding bounds of reason or moderation",
+  "example": "exorbitant rent"
  },
  {
   "word": "expedient",
@@ -397,16 +1039,45 @@
   "example": "was merciful only when mercy was expedient"
  },
  {
+  "word": "expedite",
+  "pos": "verb",
+  "definition": "speed up the progress of; facilitate",
+  "example": "This should expedite the process"
+ },
+ {
+  "word": "explicit",
+  "pos": "adjective",
+  "definition": "precisely and clearly expressed or readily observable; leaving nothing to implication",
+  "example": "explicit instructions"
+ },
+ {
   "word": "extol",
   "pos": "verb",
   "definition": "praise, glorify, or honor",
   "example": "extol the virtues of one's children"
  },
  {
+  "word": "exuberant",
+  "pos": "adjective",
+  "definition": "joyously unrestrained"
+ },
+ {
+  "word": "fabricate",
+  "pos": "verb",
+  "definition": "put together out of artificial or natural components or parts",
+  "example": "the company fabricates plastic chairs"
+ },
+ {
   "word": "facetious",
   "pos": "adjective",
   "definition": "cleverly amusing in tone",
   "example": "facetious remarks"
+ },
+ {
+  "word": "facilitate",
+  "pos": "verb",
+  "definition": "make easier",
+  "example": "you could facilitate the process by sharing your knowledge"
  },
  {
   "word": "fallacious",
@@ -421,10 +1092,37 @@
   "example": "a fastidious and incisive intellect"
  },
  {
+  "word": "feasible",
+  "pos": "adjective",
+  "definition": "capable of being done with means at hand and circumstances as they are"
+ },
+ {
   "word": "fervent",
   "pos": "adjective",
   "definition": "characterized by intense emotion",
   "example": "a fervent desire to change society"
+ },
+ {
+  "word": "fervor",
+  "pos": "noun",
+  "definition": "feelings of great warmth and intensity"
+ },
+ {
+  "word": "fickle",
+  "pos": "adjective",
+  "definition": "marked by erratic changeableness in affections or attachments",
+  "example": "fickle friends"
+ },
+ {
+  "word": "flagrant",
+  "pos": "adjective",
+  "definition": "conspicuously and outrageously bad or reprehensible",
+  "example": "flagrant violation of human rights"
+ },
+ {
+  "word": "flamboyant",
+  "pos": "adjective",
+  "definition": "marked by ostentation but often tasteless"
  },
  {
   "word": "fortuitous",
@@ -433,10 +1131,40 @@
   "example": "profits were enhanced by a fortuitous drop in the cost of raw materials"
  },
  {
+  "word": "foster",
+  "pos": "verb",
+  "definition": "promote the growth of",
+  "example": "Foster our children's well-being and education"
+ },
+ {
+  "word": "frivolous",
+  "pos": "adjective",
+  "definition": "not serious in content or attitude or behavior",
+  "example": "a frivolous novel"
+ },
+ {
   "word": "frugal",
   "pos": "adjective",
   "definition": "avoiding waste",
   "example": "a frugal farmer"
+ },
+ {
+  "word": "furtive",
+  "pos": "adjective",
+  "definition": "marked by quiet and caution and secrecy; taking pains to avoid being observed",
+  "example": "a furtive manner"
+ },
+ {
+  "word": "futile",
+  "pos": "adjective",
+  "definition": "producing no result or effect",
+  "example": "a futile effort"
+ },
+ {
+  "word": "galvanize",
+  "pos": "verb",
+  "definition": "to stimulate to action",
+  "example": "galvanized into action"
  },
  {
   "word": "garrulous",
@@ -444,10 +1172,22 @@
   "definition": "full of trivial conversation"
  },
  {
+  "word": "gratuitous",
+  "pos": "adjective",
+  "definition": "without cause",
+  "example": "a gratuitous insult"
+ },
+ {
   "word": "gregarious",
   "pos": "adjective",
   "definition": "instinctively or temperamentally seeking and enjoying the company of others",
   "example": "he is a gregarious person who avoids solitude"
+ },
+ {
+  "word": "gullible",
+  "pos": "adjective",
+  "definition": "naive and easily deceived or tricked",
+  "example": "at that early age she had been gullible and in love"
  },
  {
   "word": "hackneyed",
@@ -461,9 +1201,32 @@
   "definition": "a loud bombastic declamation expressed with strong emotion"
  },
  {
+  "word": "haughty",
+  "pos": "adjective",
+  "definition": "having or showing arrogant superiority to and disdain of those one views as unworthy",
+  "example": "haughty aristocrats"
+ },
+ {
+  "word": "heed",
+  "pos": "verb",
+  "definition": "pay close attention to; give heed to",
+  "example": "Heed the advice of the old men"
+ },
+ {
+  "word": "hinder",
+  "pos": "verb",
+  "definition": "be a hindrance or obstacle to"
+ },
+ {
   "word": "hubris",
   "pos": "noun",
   "definition": "overbearing pride or presumption"
+ },
+ {
+  "word": "hypothetical",
+  "pos": "adjective",
+  "definition": "based primarily on surmise rather than adequate evidence",
+  "example": "hypothetical situation"
  },
  {
   "word": "iconoclast",
@@ -474,6 +1237,35 @@
   "word": "idiosyncrasy",
   "pos": "noun",
   "definition": "a behavioral attribute that is distinctive and peculiar to an individual"
+ },
+ {
+  "word": "immutable",
+  "pos": "adjective",
+  "definition": "not subject or susceptible to change or variation in form or quality or nature"
+ },
+ {
+  "word": "impartial",
+  "pos": "adjective",
+  "definition": "showing lack of favoritism",
+  "example": "the cold neutrality of an impartial judge"
+ },
+ {
+  "word": "impeccable",
+  "pos": "adjective",
+  "definition": "without fault or error",
+  "example": "speaks impeccable French"
+ },
+ {
+  "word": "imperative",
+  "pos": "adjective",
+  "definition": "requiring attention or action",
+  "example": "requests that grew more and more imperative"
+ },
+ {
+  "word": "impervious",
+  "pos": "adjective",
+  "definition": "not admitting of passage or capable of being affected",
+  "example": "a material impervious to water"
  },
  {
   "word": "impetuous",
@@ -488,10 +1280,33 @@
   "example": "an implacable enemy"
  },
  {
+  "word": "impudent",
+  "pos": "adjective",
+  "definition": "marked by casual disrespect",
+  "example": "the student was kept in for impudent behavior"
+ },
+ {
+  "word": "inadvertent",
+  "pos": "adjective",
+  "definition": "happening by chance or unexpectedly or unintentionally",
+  "example": "with an inadvertent gesture she swept the vase off the table"
+ },
+ {
+  "word": "incessant",
+  "pos": "adjective",
+  "definition": "uninterrupted in time and indefinitely long continuing",
+  "example": "night and day we live with the incessant noise of the city"
+ },
+ {
   "word": "incisive",
   "pos": "adjective",
   "definition": "having or demonstrating ability to recognize or draw fine distinctions",
   "example": "incisive comments"
+ },
+ {
+  "word": "incite",
+  "pos": "verb",
+  "definition": "give an incentive for action"
  },
  {
   "word": "incongruous",
@@ -500,10 +1315,27 @@
   "example": "a plan incongruous with reason"
  },
  {
+  "word": "indifferent",
+  "pos": "adjective",
+  "definition": "marked by a lack of interest",
+  "example": "the universe is neither hostile nor friendly; it is simply indifferent"
+ },
+ {
+  "word": "indignant",
+  "pos": "adjective",
+  "definition": "angered at something unjust or wrong",
+  "example": "an indignant denial"
+ },
+ {
   "word": "indolent",
   "pos": "adjective",
   "definition": "disinclined to work or exertion",
   "example": "an indolent hanger-on"
+ },
+ {
+  "word": "industrious",
+  "pos": "adjective",
+  "definition": "characterized by hard work and perseverance"
  },
  {
   "word": "ineffable",
@@ -512,10 +1344,28 @@
   "example": "ineffable ecstasy"
  },
  {
+  "word": "inept",
+  "pos": "adjective",
+  "definition": "not elegant or graceful in expression",
+  "example": "if the rumor is true, can anything be more inept than to repeat it now?"
+ },
+ {
+  "word": "inevitable",
+  "pos": "adjective",
+  "definition": "incapable of being avoided or prevented",
+  "example": "the inevitable result"
+ },
+ {
   "word": "inexorable",
   "pos": "adjective",
   "definition": "not to be placated or appeased or moved by entreaty",
   "example": "Russia's final hour, it seemed, approached with inexorable certainty"
+ },
+ {
+  "word": "infallible",
+  "pos": "adjective",
+  "definition": "incapable of failure or error",
+  "example": "an infallible antidote"
  },
  {
   "word": "ingenuous",
@@ -524,15 +1374,48 @@
   "example": "an ingenuous admission of responsibility"
  },
  {
+  "word": "inherent",
+  "pos": "adjective",
+  "definition": "existing as an essential constituent or characteristic"
+ },
+ {
+  "word": "innate",
+  "pos": "adjective",
+  "definition": "not established by conditioning or learning"
+ },
+ {
   "word": "innocuous",
   "pos": "adjective",
   "definition": "not injurious to physical or mental health"
+ },
+ {
+  "word": "innovative",
+  "pos": "adjective",
+  "definition": "ahead of the times",
+  "example": "is British industry innovative enough?"
+ },
+ {
+  "word": "insatiable",
+  "pos": "adjective",
+  "definition": "impossible to satisfy",
+  "example": "an insatiable demand for old buildings to restore"
  },
  {
   "word": "insipid",
   "pos": "adjective",
   "definition": "lacking interest or significance or impact",
   "example": "an insipid personality"
+ },
+ {
+  "word": "insolent",
+  "pos": "adjective",
+  "definition": "marked by casual disrespect"
+ },
+ {
+  "word": "integrity",
+  "pos": "noun",
+  "definition": "an undivided or unbroken completeness or totality with nothing wanting",
+  "example": "the integrity of the nervous system is required for normal development"
  },
  {
   "word": "intransigent",
@@ -547,10 +1430,26 @@
   "example": "intrepid pioneers"
  },
  {
+  "word": "intrigue",
+  "pos": "verb",
+  "definition": "cause to be interested or curious"
+ },
+ {
+  "word": "intuitive",
+  "pos": "adjective",
+  "definition": "spontaneously derived from or prompted by a natural tendency",
+  "example": "an intuitive revulsion"
+ },
+ {
   "word": "inundate",
   "pos": "verb",
   "definition": "fill quickly beyond capacity; as with a liquid",
   "example": "the basement was inundated after the storm"
+ },
+ {
+  "word": "invigorate",
+  "pos": "verb",
+  "definition": "heighten or intensify"
  },
  {
   "word": "irreverent",
@@ -559,9 +1458,21 @@
   "example": "irreverent scholars mocking sacred things"
  },
  {
+  "word": "jovial",
+  "pos": "adjective",
+  "definition": "full of or showing high-spirited merriment",
+  "example": "a jovial old gentleman"
+ },
+ {
   "word": "jubilant",
   "pos": "adjective",
   "definition": "joyful and proud especially because of triumph or success"
+ },
+ {
+  "word": "judicious",
+  "pos": "adjective",
+  "definition": "marked by the exercise of good judgment or common sense in practical matters",
+  "example": "judicious use of one's money"
  },
  {
   "word": "juxtapose",
@@ -576,6 +1487,11 @@
   "example": "the laconic reply: ‘yes’"
  },
  {
+  "word": "lament",
+  "pos": "verb",
+  "definition": "express grief verbally"
+ },
+ {
   "word": "languid",
   "pos": "adjective",
   "definition": "lacking spirit or liveliness",
@@ -587,16 +1503,45 @@
   "definition": "a gift or money given (as for service or out of benevolence); usually given ostentatiously"
  },
  {
+  "word": "latent",
+  "pos": "adjective",
+  "definition": "potentially existing but not presently evident or realized",
+  "example": "a latent fingerprint"
+ },
+ {
   "word": "laudable",
   "pos": "adjective",
   "definition": "worthy of high praise",
   "example": "applaudable efforts to save the environment"
  },
  {
+  "word": "lavish",
+  "pos": "adjective",
+  "definition": "very generous",
+  "example": "distributed gifts with a lavish hand"
+ },
+ {
+  "word": "lenient",
+  "pos": "adjective",
+  "definition": "tolerant or lenient"
+ },
+ {
   "word": "lethargic",
   "pos": "adjective",
   "definition": "deficient in alertness or activity",
   "example": "bullfrogs became lethargic with the first cold nights"
+ },
+ {
+  "word": "listless",
+  "pos": "adjective",
+  "definition": "lacking zest or vivacity",
+  "example": "he was listless and bored"
+ },
+ {
+  "word": "lofty",
+  "pos": "adjective",
+  "definition": "of high moral or intellectual value; elevated in nature or style",
+  "example": "a noble and lofty concept"
  },
  {
   "word": "loquacious",
@@ -608,6 +1553,17 @@
   "pos": "adjective",
   "definition": "(of language) transparently clear; easily understandable",
   "example": "lucid directions"
+ },
+ {
+  "word": "lucrative",
+  "pos": "adjective",
+  "definition": "producing a sizeable profit"
+ },
+ {
+  "word": "luminous",
+  "pos": "adjective",
+  "definition": "softly bright or radiant",
+  "example": "a sky luminous with stars"
  },
  {
   "word": "magnanimous",
@@ -627,10 +1583,37 @@
   "definition": "easily influenced"
  },
  {
+  "word": "melancholy",
+  "pos": "noun",
+  "definition": "a feeling of thoughtful sadness"
+ },
+ {
+  "word": "mercurial",
+  "pos": "adjective",
+  "definition": "relating to or containing or caused by mercury",
+  "example": "mercurial preparations"
+ },
+ {
+  "word": "methodical",
+  "pos": "adjective",
+  "definition": "characterized by method and orderliness",
+  "example": "a methodical scholar"
+ },
+ {
   "word": "meticulous",
   "pos": "adjective",
   "definition": "marked by precise accordance with details",
   "example": "meticulous research"
+ },
+ {
+  "word": "mirth",
+  "pos": "noun",
+  "definition": "great merriment"
+ },
+ {
+  "word": "misnomer",
+  "pos": "noun",
+  "definition": "an incorrect or unsuitable name"
  },
  {
   "word": "mitigate",
@@ -644,6 +1627,18 @@
   "example": "She managed to mollify the angry customer"
  },
  {
+  "word": "momentous",
+  "pos": "adjective",
+  "definition": "of very great significance",
+  "example": "a momentous event"
+ },
+ {
+  "word": "morose",
+  "pos": "adjective",
+  "definition": "showing a brooding ill humor",
+  "example": "a morose and unsociable manner"
+ },
+ {
   "word": "mundane",
   "pos": "adjective",
   "definition": "found in the ordinary course of events"
@@ -653,6 +1648,18 @@
   "pos": "adjective",
   "definition": "very generous",
   "example": "a munificent gift"
+ },
+ {
+  "word": "myriad",
+  "pos": "adjective",
+  "definition": "too numerous to be counted",
+  "example": "myriad stars"
+ },
+ {
+  "word": "naive",
+  "pos": "adjective",
+  "definition": "marked by or showing unaffected simplicity and lack of guile or worldly experience",
+  "example": "a teenager's naive ignorance of life"
  },
  {
   "word": "nefarious",
@@ -667,6 +1674,28 @@
   "example": "drove his car with nonchalant abandon"
  },
  {
+  "word": "nostalgia",
+  "pos": "noun",
+  "definition": "longing for something past"
+ },
+ {
+  "word": "notorious",
+  "pos": "adjective",
+  "definition": "known widely and usually unfavorably",
+  "example": "a notorious gangster"
+ },
+ {
+  "word": "novice",
+  "pos": "noun",
+  "definition": "someone new to a field or activity"
+ },
+ {
+  "word": "nuance",
+  "pos": "noun",
+  "definition": "a subtle difference in meaning or opinion or attitude",
+  "example": "without understanding the finer nuances you can't enjoy the humor"
+ },
+ {
   "word": "obdurate",
   "pos": "adjective",
   "definition": "stubbornly persistent in wrongdoing"
@@ -675,6 +1704,18 @@
   "word": "obfuscate",
   "pos": "verb",
   "definition": "make obscure or unclear"
+ },
+ {
+  "word": "oblivious",
+  "pos": "adjective",
+  "definition": "(followed by ‘to’ or ‘of’) lacking conscious awareness of",
+  "example": "oblivious of the mounting pressures for political reform"
+ },
+ {
+  "word": "obscure",
+  "pos": "adjective",
+  "definition": "not clearly expressed or understood",
+  "example": "an obscure turn of phrase"
  },
  {
   "word": "obsequious",
@@ -693,15 +1734,44 @@
   "example": "bustling about self-importantly making an officious nuisance of himself"
  },
  {
+  "word": "ominous",
+  "pos": "adjective",
+  "definition": "threatening or foreshadowing evil or tragic developments",
+  "example": "ominous rumblings of discontent"
+ },
+ {
+  "word": "onerous",
+  "pos": "adjective",
+  "definition": "not easily borne; wearing",
+  "example": "my duties weren't onerous: I only had to greet the guests"
+ },
+ {
+  "word": "optimist",
+  "pos": "noun",
+  "definition": "a person disposed to take a favorable view of things"
+ },
+ {
   "word": "opulent",
   "pos": "adjective",
   "definition": "ostentatiously rich and superior in quality"
+ },
+ {
+  "word": "ornate",
+  "pos": "adjective",
+  "definition": "marked by elaborate rhetoric and elaborated with decorative details",
+  "example": "ornate rhetoric taught out of the rule of Plato"
  },
  {
   "word": "ostentatious",
   "pos": "adjective",
   "definition": "intended to attract notice and impress others",
   "example": "an ostentatious sable coat"
+ },
+ {
+  "word": "palpable",
+  "pos": "adjective",
+  "definition": "capable of being perceived; especially capable of being handled or touched or felt",
+  "example": "a barely palpable dust"
  },
  {
   "word": "paradigm",
@@ -720,6 +1790,16 @@
   "example": "parsimonious thrift relieved by few generous impulses"
  },
  {
+  "word": "partisan",
+  "pos": "noun",
+  "definition": "a fervent and even militant proponent of something"
+ },
+ {
+  "word": "patronize",
+  "pos": "verb",
+  "definition": "treat condescendingly"
+ },
+ {
   "word": "paucity",
   "pos": "noun",
   "definition": "an insufficient quantity or number"
@@ -730,15 +1810,43 @@
   "definition": "marked by a narrow focus on or display of learning especially its trivial aspects"
  },
  {
+  "word": "penchant",
+  "pos": "noun",
+  "definition": "a strong liking",
+  "example": "the Irish have a penchant for blarney"
+ },
+ {
+  "word": "pensive",
+  "pos": "adjective",
+  "definition": "deeply or seriously thoughtful"
+ },
+ {
+  "word": "perceptive",
+  "pos": "adjective",
+  "definition": "of or relating to perception",
+  "example": "perceptive faculties"
+ },
+ {
   "word": "perfunctory",
   "pos": "adjective",
   "definition": "hasty and without attention to detail; not thorough",
   "example": "perfunctory courtesy"
  },
  {
+  "word": "peripheral",
+  "pos": "adjective",
+  "definition": "on or near an edge or constituting an outer boundary; the outer area",
+  "example": "Russia's peripheral provinces"
+ },
+ {
   "word": "pernicious",
   "pos": "adjective",
   "definition": "exceedingly harmful"
+ },
+ {
+  "word": "persevere",
+  "pos": "verb",
+  "definition": "be persistent, refuse to stop"
  },
  {
   "word": "perspicacious",
@@ -747,10 +1855,26 @@
   "example": "much too perspicacious to be taken in by such a spurious argument"
  },
  {
+  "word": "pertinent",
+  "pos": "adjective",
+  "definition": "having precise or logical relevance to the matter at hand",
+  "example": "a list of articles pertinent to the discussion"
+ },
+ {
   "word": "pervasive",
   "pos": "adjective",
   "definition": "spreading or spread throughout",
   "example": "the pervasive odor of garlic"
+ },
+ {
+  "word": "petulant",
+  "pos": "adjective",
+  "definition": "easily irritated or annoyed"
+ },
+ {
+  "word": "philanthropy",
+  "pos": "noun",
+  "definition": "voluntary promotion of human welfare"
  },
  {
   "word": "phlegmatic",
@@ -759,9 +1883,21 @@
   "example": "a phlegmatic … and certainly undemonstrative man"
  },
  {
+  "word": "pivotal",
+  "pos": "adjective",
+  "definition": "being of crucial importance",
+  "example": "a pivotal event"
+ },
+ {
   "word": "placate",
   "pos": "verb",
   "definition": "cause to be more favorably inclined; gain the good will of"
+ },
+ {
+  "word": "placid",
+  "pos": "adjective",
+  "definition": "(of a body of water) free from disturbance by heavy waves",
+  "example": "a ribbon of sand between the angry sea and the placid bay"
  },
  {
   "word": "plausible",
@@ -770,16 +1906,83 @@
   "example": "a plausible excuse"
  },
  {
+  "word": "plethora",
+  "pos": "noun",
+  "definition": "extreme excess"
+ },
+ {
+  "word": "poignant",
+  "pos": "adjective",
+  "definition": "arousing affect",
+  "example": "poignant grief cannot endure forever"
+ },
+ {
+  "word": "potent",
+  "pos": "adjective",
+  "definition": "having great influence"
+ },
+ {
   "word": "pragmatic",
   "pos": "adjective",
   "definition": "concerned with practical matters",
   "example": "a matter-of-fact (or pragmatic) approach to the problem"
  },
  {
+  "word": "pragmatism",
+  "pos": "noun",
+  "definition": "(philosophy) the doctrine that practical consequences are the criteria of knowledge and meaning and value"
+ },
+ {
+  "word": "precarious",
+  "pos": "adjective",
+  "definition": "affording no ease or reassurance",
+  "example": "a precarious truce"
+ },
+ {
+  "word": "preclude",
+  "pos": "verb",
+  "definition": "keep from happening or arising; make impossible",
+  "example": "Your role in the projects precludes your involvement in the competitive project"
+ },
+ {
   "word": "precocious",
   "pos": "adjective",
   "definition": "characterized by or characteristic of exceptionally early development or maturity (especially in mental aptitude)",
   "example": "a precocious child"
+ },
+ {
+  "word": "predecessor",
+  "pos": "noun",
+  "definition": "one who precedes you in time (as in holding a position or office)"
+ },
+ {
+  "word": "prerogative",
+  "pos": "noun",
+  "definition": "a right reserved exclusively by a particular person or group (especially a hereditary or official right)",
+  "example": "suffrage was the prerogative of white adult males"
+ },
+ {
+  "word": "prevalent",
+  "pos": "adjective",
+  "definition": "most frequent or common"
+ },
+ {
+  "word": "pristine",
+  "pos": "adjective",
+  "definition": "completely free from dirt or contamination",
+  "example": "pristine mountain snow"
+ },
+ {
+  "word": "proclivity",
+  "pos": "noun",
+  "definition": "a natural inclination",
+  "example": "he has a proclivity for exaggeration"
+ },
+ {
+  "word": "procrastinate",
+  "pos": "verb",
+  "definition": "postpone doing what one should be doing",
+  "example": "He did not want to write the letter and procrastinated for days"
  },
  {
   "word": "prodigal",
@@ -792,6 +1995,12 @@
   "pos": "adjective",
   "definition": "so great in size or force or extent as to elicit awe",
   "example": "a prodigious storm"
+ },
+ {
+  "word": "proficient",
+  "pos": "adjective",
+  "definition": "having or showing knowledge and skill and aptitude",
+  "example": "a proficient engineer"
  },
  {
   "word": "profound",
@@ -811,15 +2020,36 @@
   "definition": "an inclination to do something"
  },
  {
+  "word": "proponent",
+  "pos": "noun",
+  "definition": "a person who pleads for a cause or propounds an idea"
+ },
+ {
   "word": "prosaic",
   "pos": "adjective",
   "definition": "not fanciful or imaginative",
   "example": "a prosaic and unimaginative essay"
  },
  {
+  "word": "prudent",
+  "pos": "adjective",
+  "definition": "careful and sensible; marked by sound judgment",
+  "example": "a prudent manager"
+ },
+ {
   "word": "pugnacious",
   "pos": "adjective",
   "definition": "ready and able to resort to force or violence"
+ },
+ {
+  "word": "quandary",
+  "pos": "noun",
+  "definition": "a situation from which extrication is difficult especially an unpleasant or trying one"
+ },
+ {
+  "word": "quell",
+  "pos": "verb",
+  "definition": "suppress or crush completely"
  },
  {
   "word": "querulous",
@@ -838,6 +2068,16 @@
   "definition": "a feeling of deep and bitter anger and ill-will"
  },
  {
+  "word": "rapport",
+  "pos": "noun",
+  "definition": "a relationship of mutual understanding or trust and agreement between people"
+ },
+ {
+  "word": "rebuke",
+  "pos": "verb",
+  "definition": "censure severely or angrily"
+ },
+ {
   "word": "recalcitrant",
   "pos": "adjective",
   "definition": "stubbornly resistant to authority or control"
@@ -846,6 +2086,17 @@
   "word": "recluse",
   "pos": "noun",
   "definition": "one who lives in solitude"
+ },
+ {
+  "word": "reconcile",
+  "pos": "verb",
+  "definition": "make (one thing) compatible with (another)"
+ },
+ {
+  "word": "rectify",
+  "pos": "verb",
+  "definition": "determine the length of",
+  "example": "rectify a curve"
  },
  {
   "word": "redundant",
@@ -860,9 +2111,46 @@
   "example": "The speaker refuted his opponent's arguments"
  },
  {
+  "word": "rejuvenate",
+  "pos": "verb",
+  "definition": "cause (a stream or river) to erode, as by an uplift of the land"
+ },
+ {
   "word": "relegate",
   "pos": "verb",
   "definition": "assign to a lower position; reduce in rank"
+ },
+ {
+  "word": "relinquish",
+  "pos": "verb",
+  "definition": "part with a possession or right",
+  "example": "I am relinquishing my bedroom to the long-term house guest"
+ },
+ {
+  "word": "remorse",
+  "pos": "noun",
+  "definition": "a feeling of deep regret (usually for some misdeed)"
+ },
+ {
+  "word": "renovate",
+  "pos": "verb",
+  "definition": "restore to a previous or better condition",
+  "example": "They renovated the ceiling of the Sistine Chapel"
+ },
+ {
+  "word": "renown",
+  "pos": "noun",
+  "definition": "the state or quality of being widely honored and acclaimed"
+ },
+ {
+  "word": "replenish",
+  "pos": "verb",
+  "definition": "fill something that had previously been emptied"
+ },
+ {
+  "word": "reprieve",
+  "pos": "noun",
+  "definition": "a (temporary) relief from harm or discomfort"
  },
  {
   "word": "reprove",
@@ -876,14 +2164,35 @@
   "example": "She repudiated the accusations"
  },
  {
+  "word": "rescind",
+  "pos": "verb",
+  "definition": "cancel officially"
+ },
+ {
   "word": "resilient",
   "pos": "adjective",
   "definition": "recovering readily from adversity, depression, or the like"
  },
  {
+  "word": "resolute",
+  "pos": "adjective",
+  "definition": "firm in purpose or belief; characterized by firmness and determination",
+  "example": "stood resolute against the enemy"
+ },
+ {
   "word": "reticent",
   "pos": "adjective",
   "definition": "temperamentally disinclined to talk"
+ },
+ {
+  "word": "retract",
+  "pos": "verb",
+  "definition": "formally reject or disavow a formerly held belief, usually under pressure"
+ },
+ {
+  "word": "revere",
+  "pos": "verb",
+  "definition": "love unquestioningly and uncritically or to excess; venerate as an idol"
  },
  {
   "word": "reverent",
@@ -892,15 +2201,49 @@
   "example": "maintained a reverent silence"
  },
  {
+  "word": "rhetoric",
+  "pos": "noun",
+  "definition": "using language effectively to please or persuade"
+ },
+ {
+  "word": "robust",
+  "pos": "adjective",
+  "definition": "sturdy and strong in form, constitution, or construction",
+  "example": "a robust body"
+ },
+ {
+  "word": "rudimentary",
+  "pos": "adjective",
+  "definition": "being or involving basic facts or principles",
+  "example": "these rudimentary truths"
+ },
+ {
+  "word": "ruminate",
+  "pos": "verb",
+  "definition": "chew the cuds",
+  "example": "cows ruminate"
+ },
+ {
   "word": "sagacious",
   "pos": "adjective",
   "definition": "acutely insightful and wise",
   "example": "observant and thoughtful, he was given to asking sagacious questions"
  },
  {
+  "word": "salient",
+  "pos": "adjective",
+  "definition": "having a quality that thrusts itself into attention",
+  "example": "salient traits"
+ },
+ {
   "word": "sanguine",
   "pos": "adjective",
   "definition": "confidently optimistic and cheerful"
+ },
+ {
+  "word": "satiate",
+  "pos": "verb",
+  "definition": "fill to satisfaction"
  },
  {
   "word": "scrupulous",
@@ -909,14 +2252,53 @@
   "example": "less scrupulous producers sent bundles that were deceptive in appearance"
  },
  {
+  "word": "scrutinize",
+  "pos": "verb",
+  "definition": "to look at critically or searchingly, or in minute detail",
+  "example": "he scrutinized his likeness in the mirror"
+ },
+ {
   "word": "serendipity",
   "pos": "noun",
   "definition": "good luck in making unexpected and fortunate discoveries"
  },
  {
+  "word": "solace",
+  "pos": "noun",
+  "definition": "the comfort you feel when consoled in times of disappointment"
+ },
+ {
+  "word": "solitude",
+  "pos": "noun",
+  "definition": "a state of social isolation"
+ },
+ {
+  "word": "somber",
+  "pos": "adjective",
+  "definition": "lacking brightness or color; dull",
+  "example": "children in somber brown clothes"
+ },
+ {
   "word": "soporific",
   "pos": "adjective",
   "definition": "sleep inducing"
+ },
+ {
+  "word": "sparse",
+  "pos": "adjective",
+  "definition": "not dense",
+  "example": "trees were sparse"
+ },
+ {
+  "word": "speculate",
+  "pos": "verb",
+  "definition": "to believe especially on uncertain or tentative grounds"
+ },
+ {
+  "word": "spontaneous",
+  "pos": "adjective",
+  "definition": "happening or arising without apparent external cause",
+  "example": "spontaneous laughter"
  },
  {
   "word": "sporadic",
@@ -937,6 +2319,18 @@
   "example": "You squandered the opportunity to get an advanced degree"
  },
  {
+  "word": "stagnant",
+  "pos": "adjective",
+  "definition": "not circulating or flowing",
+  "example": "stagnant water"
+ },
+ {
+  "word": "steadfast",
+  "pos": "adjective",
+  "definition": "marked by firm determination or resolution; not shakable",
+  "example": "steadfast resolve"
+ },
+ {
   "word": "stoic",
   "pos": "adjective",
   "definition": "seeming unaffected by pleasure or pain; impassive",
@@ -949,14 +2343,38 @@
   "example": "strident demands"
  },
  {
+  "word": "stringent",
+  "pos": "adjective",
+  "definition": "demanding strict attention to rules and procedures",
+  "example": "stringent safety measures"
+ },
+ {
   "word": "substantiate",
   "pos": "verb",
   "definition": "establish or strengthen as with new evidence or facts"
  },
  {
+  "word": "subtle",
+  "pos": "adjective",
+  "definition": "difficult to detect or grasp by the mind or analyze",
+  "example": "his whole attitude had undergone a subtle change"
+ },
+ {
+  "word": "succinct",
+  "pos": "adjective",
+  "definition": "briefly giving the gist of something",
+  "example": "succinct comparisons"
+ },
+ {
   "word": "superfluous",
   "pos": "adjective",
   "definition": "serving no useful purpose; having no excuse for being"
+ },
+ {
+  "word": "supplant",
+  "pos": "verb",
+  "definition": "take the place or move into the position of",
+  "example": "the computer has supplanted the slide rule"
  },
  {
   "word": "surreptitious",
@@ -981,10 +2399,28 @@
   "definition": "habitually reserved and uncommunicative"
  },
  {
+  "word": "tangible",
+  "pos": "adjective",
+  "definition": "perceptible by the senses especially the sense of touch",
+  "example": "skin with a tangible roughness"
+ },
+ {
+  "word": "temperate",
+  "pos": "adjective",
+  "definition": "(of weather or climate) free from extremes; mild; or characteristic of such weather or climate",
+  "example": "a temperate region"
+ },
+ {
   "word": "tenacious",
   "pos": "adjective",
   "definition": "stubbornly unyielding",
   "example": "a mind not gifted to discover truth but tenacious to hold it"
+ },
+ {
+  "word": "tentative",
+  "pos": "adjective",
+  "definition": "under terms not final or fully worked out or agreed upon",
+  "example": "just a tentative schedule"
  },
  {
   "word": "tenuous",
@@ -999,6 +2435,11 @@
   "example": "short and terse and easy to understand"
  },
  {
+  "word": "thrive",
+  "pos": "verb",
+  "definition": "grow vigorously"
+ },
+ {
   "word": "torpid",
   "pos": "adjective",
   "definition": "slow and apathetic",
@@ -1009,6 +2450,12 @@
   "pos": "adjective",
   "definition": "easily managed (controlled or taught or molded)",
   "example": "tractable young minds"
+ },
+ {
+  "word": "tranquil",
+  "pos": "adjective",
+  "definition": "(of a body of water) free from disturbance by heavy waves",
+  "example": "a lake of tranquil blue water reflecting a tranquil blue sky"
  },
  {
   "word": "transient",
@@ -1022,10 +2469,21 @@
   "definition": "a feeling of alarm or dread"
  },
  {
+  "word": "trivial",
+  "pos": "adjective",
+  "definition": "(informal) small and of little importance"
+ },
+ {
   "word": "truculent",
   "pos": "adjective",
   "definition": "defiantly aggressive",
   "example": "a truculent speech against the new government"
+ },
+ {
+  "word": "turbulent",
+  "pos": "adjective",
+  "definition": "characterized by unrest or disorder or insubordination",
+  "example": "a turbulent and unruly childhood"
  },
  {
   "word": "ubiquitous",
@@ -1039,6 +2497,17 @@
   "example": "unequivocal evidence"
  },
  {
+  "word": "unprecedented",
+  "pos": "adjective",
+  "definition": "having no precedent; novel; never seen before",
+  "example": "an unprecedented expansion in population and industry"
+ },
+ {
+  "word": "uphold",
+  "pos": "verb",
+  "definition": "keep or maintain in unaltered condition; cause to remain or last"
+ },
+ {
   "word": "urbane",
   "pos": "adjective",
   "definition": "showing a high degree of refinement and the assurance that comes from wide social experience",
@@ -1048,6 +2517,18 @@
   "word": "vacillate",
   "pos": "verb",
   "definition": "be undecided about something; waver between conflicting positions or courses of action"
+ },
+ {
+  "word": "valor",
+  "pos": "noun",
+  "definition": "the qualities of a hero or heroine; exceptional or heroic courage when facing danger (especially in battle)",
+  "example": "he received a medal for valor"
+ },
+ {
+  "word": "venerable",
+  "pos": "adjective",
+  "definition": "impressive by reason of age",
+  "example": "a venerable sage with white hair and beard"
  },
  {
   "word": "venerate",
@@ -1067,9 +2548,32 @@
   "example": "verbose and ineffective instructional methods"
  },
  {
+  "word": "verify",
+  "pos": "verb",
+  "definition": "confirm the truth of",
+  "example": "Please verify that the doors are closed"
+ },
+ {
+  "word": "versatile",
+  "pos": "adjective",
+  "definition": "having great diversity or variety",
+  "example": "his vast and versatile erudition"
+ },
+ {
   "word": "vex",
   "pos": "verb",
   "definition": "cause annoyance in; disturb, especially by minor irritations"
+ },
+ {
+  "word": "viable",
+  "pos": "adjective",
+  "definition": "capable of being done with means at hand and circumstances as they are"
+ },
+ {
+  "word": "vigilant",
+  "pos": "adjective",
+  "definition": "carefully observant or attentive; on the lookout for possible danger",
+  "example": "the vigilant eye of the town watch"
  },
  {
   "word": "vilify",
@@ -1083,10 +2587,22 @@
   "example": "vindicate a claim"
  },
  {
+  "word": "vindictive",
+  "pos": "adjective",
+  "definition": "disposed to seek revenge or intended for revenge",
+  "example": "more vindictive than jealous love"
+ },
+ {
   "word": "virulent",
   "pos": "adjective",
   "definition": "extremely poisonous or injurious; producing venom",
   "example": "a virulent insect bite"
+ },
+ {
+  "word": "vivacious",
+  "pos": "adjective",
+  "definition": "vigorous and animated",
+  "example": "a charming and vivacious hostess"
  },
  {
   "word": "vociferous",
@@ -1095,10 +2611,22 @@
   "example": "a vociferous mob"
  },
  {
+  "word": "volatile",
+  "pos": "adjective",
+  "definition": "evaporating readily at normal temperatures and pressures",
+  "example": "volatile oils"
+ },
+ {
   "word": "voracious",
   "pos": "adjective",
   "definition": "devouring or craving food in great quantities",
   "example": "voracious sharks"
+ },
+ {
+  "word": "wane",
+  "pos": "verb",
+  "definition": "grow smaller",
+  "example": "Interest in the project waned"
  },
  {
   "word": "wary",
@@ -1111,6 +2639,12 @@
   "pos": "adjective",
   "definition": "determined by chance or impulse or whim rather than by necessity or reason",
   "example": "the victim of whimsical persecutions"
+ },
+ {
+  "word": "wistful",
+  "pos": "adjective",
+  "definition": "showing pensive sadness",
+  "example": "the sensitive and wistful response of a poet to the gentler phases of beauty"
  },
  {
   "word": "zealous",

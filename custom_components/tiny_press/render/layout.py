@@ -13,7 +13,7 @@ from pathlib import Path
 import random
 from typing import Any
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from ..generators.crossword import Crossword
 from ..generators.cryptogram import Cryptogram
@@ -36,7 +36,6 @@ from ..generators.story import Story
 from ..generators.sudoku import Sudoku
 from ..generators.weather import WeatherReport, condition_label
 from ..generators.word_search import WordSearch
-from .ascii import columns_for, to_ascii
 from .canvas import MARGIN, Canvas, font, wrap
 from .qr import qr_image, qr_version
 
@@ -1197,8 +1196,10 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
         if details:
             canvas.text(details, px=20, align="center")
         canvas.space(4)
-        lines = to_ascii(movie.poster, columns_for(width), "photo")
-        canvas.drawing(ascii_art(width, lines))
+        # The poster itself, dithered to printer dots (ASCII art can't carry
+        # a poster's detail). A little extra contrast keeps it crisp.
+        canvas.image(ImageOps.autocontrast(movie.poster.convert("L"), cutoff=1))
+        canvas.space(2)
         canvas.text(movie.credit, px=16, align="center")
     for name, items in slip.todos:
         canvas.rule(dashed=True)

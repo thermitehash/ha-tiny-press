@@ -269,6 +269,8 @@ async def test_morning_slip_minimal(
     store = config_entry.runtime_data.store
     if bottom == "none":
         assert store.recent("joke") == [] and store.recent("fact") == []
+    elif bottom == "word":
+        assert store.recent("word") == []  # picked by date, not a rotation
     else:
         assert len(store.recent(bottom)) == 1
     with pytest.raises(ServiceValidationError, match="can't be previewed"):
@@ -309,3 +311,19 @@ async def test_calendar_errors_are_quiet(
     )
     res = await _slip(hass)
     assert res["events"] == 0 and res["todos"] == 0
+
+
+def test_word_of_the_day() -> None:
+    from datetime import timedelta
+
+    day = date(2026, 11, 28)
+    # The same word however often the slip prints that day.
+    assert morning.word_for_day(day) == morning.word_for_day(day)
+    # No repeats within a year (and the list is longer than a year).
+    words = [morning.word_for_day(day + timedelta(days=i)).word for i in range(366)]
+    assert len(set(words)) == 366
+    assert len(load_json("vocab.json")) > 366
+    # Neighbouring days differ, and every word comes round eventually.
+    count = len(load_json("vocab.json"))
+    cycle = {morning.word_for_day(day + timedelta(days=i)).word for i in range(count)}
+    assert len(cycle) == count

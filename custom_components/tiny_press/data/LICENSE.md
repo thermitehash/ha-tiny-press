@@ -52,12 +52,17 @@ public-domain children's riddle books on Project Gutenberg (published in the
 U.S. before 1930), each credited to its book. Project Gutenberg was down for
 maintenance when this version was made.
 
-## `vocab.json`: morning slip vocabulary words (200)
+## `vocab.json`: morning slip vocabulary words (475)
 
 Hard, SAT-style words picked for Tiny Press. Each word's part of speech,
 definition and example sentence (where there is one) come unchanged from
 **Open English WordNet** (https://github.com/globalwordnet/english-wordnet),
-choosing the sense the word is usually tested for.
+choosing the sense the word is usually tested for. The first 200 were
+chosen by hand; the rest were added with `script/build_vocab.py` from the
+2024 edition, using each word's most common sense unless the script names
+another, and leaving out examples about death, war, weapons or religion.
+There are more words than days in a year, so the word of the day never
+repeats within a year.
 
 Open English WordNet is derived from Princeton WordNet under the WordNet
 License and further developed under the Creative Commons Attribution 4.0
