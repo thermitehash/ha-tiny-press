@@ -47,7 +47,7 @@ If DHCP discovery sees an Epson device that answers receipt-printer status reque
 | Morning slip to-do lists | none | Optional: unchecked items print as checkboxes |
 | Morning slip headlines | none | A feed whose 3 newest headlines print on the morning slip, above its bottom. Leave empty for none |
 | QR codes under the headlines | on | A row of small QR codes under the morning headlines, numbered to match them (three across on 80 mm paper, two on 58 mm), to open a story on your phone |
-| Bottom of the morning slip | joke | Joke, fun fact, quote of the day, vocabulary word, small sudoku or nothing |
+| Bottom of the morning slip | joke | Joke, fun fact, quote of the day, vocabulary word (the same all day, never repeated within a year), small sudoku or nothing |
 | Bottom of the slip: content source | Online | **Online** uses live sources where one exists (today: Wikiquote's quote of the day for the Quote bottom, credited), falling back to the bundled content. **A feed** takes the quote from the Quote feed (newest item: summary as the quote, title as the author). **Local** uses bundled content only, with no internet |
 | Auto-print quiet hours | 9 PM–7 AM, skip | No feed auto-prints during these hours. Items that arrive then are skipped, or printed when quiet hours end (up to 3 per feed) |
 | Use AI for jokes and fun facts | off | Off: jokes and facts come from bundled, human-written lists (facts from NOAA, NASA and the National Park Service, with credits). On: the AI is asked first. |

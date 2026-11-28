@@ -1016,11 +1016,8 @@ async def async_morning_slip(
     elif bottom == "quote":
         quote = await _morning_quote(hass, coordinator)
     elif bottom == "word":
-        word = await hass.async_add_executor_job(
-            morning.pick_word, jobs.new_seed(), coordinator.store.recent("word")
-        )
-        if word.index is not None:
-            coordinator.store.remember("word", word.index)
+        # The same word all day; no word repeats within a year.
+        word = await hass.async_add_executor_job(morning.word_for_day, today)
     elif bottom == "puzzle":
         level = coordinator.adult_profile().difficulty
         puzzle = await hass.async_add_executor_job(

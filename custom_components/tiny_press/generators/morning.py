@@ -81,6 +81,27 @@ def pick_word(seed: int, recent: list[int] | None = None) -> Word:
     )
 
 
+WORD_ORDER_SEED = "tiny-press-word-of-the-day"
+
+
+def word_for_day(day: date) -> Word:
+    """Return the word of the day (executor: may read the data file).
+
+    Every day takes the next word in one fixed, shuffled order of the whole
+    list, so a day always gets the same word (however many slips print) and
+    no word comes back until the list has gone round: with more than 365
+    words, never within a year.
+    """
+    items = load_json("vocab.json")
+    order = sorted(range(len(items)), key=lambda i: items[i]["word"])
+    random.Random(WORD_ORDER_SEED).shuffle(order)
+    index = order[day.toordinal() % len(order)]
+    item = items[index]
+    return Word(
+        item["word"], item["pos"], item["definition"], item.get("example"), index
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class TodaysMovie:
     """A movie on today's calendar, matched to a film with a poster."""
