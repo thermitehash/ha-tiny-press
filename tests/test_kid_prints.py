@@ -236,3 +236,33 @@ async def test_per_kid_maze_difficulty_and_names(
         await _print(hass, type="maze", profile="max", difficulty="easy", seed=1)
         assert store.history[0]["answer"]["difficulty"] == "easy"  # asked wins
     assert titles == ["Max", "Rosie", "Max"]
+
+
+def test_kid_sudoku_has_its_own_level() -> None:
+    from custom_components.tiny_press.const import Difficulty
+    from custom_components.tiny_press.jobs import kid_sudoku_job, kid_sudoku_level
+    from custom_components.tiny_press.profiles import Profile
+
+    # Grade 1 math (single-digit strips) would give the easy 4x4 sudoku...
+    kid = Profile.from_dict({"name": "Rosie", "grade": "2", "math_grade": "1"})
+    assert kid_sudoku_level(kid) is Difficulty.EASY
+    # ...but the kid's own Kid sudoku setting wins, without changing math.
+    harder = Profile.from_dict(
+        {
+            "name": "Rosie",
+            "grade": "2",
+            "math_grade": "1",
+            "sudoku_difficulty": "medium",
+        }
+    )
+    assert harder.math_level == "1"
+    assert kid_sudoku_level(harder) is Difficulty.MEDIUM
+    assert kid_sudoku_job(harder, seed=3).answers[0]["answer"]["size"] == 6
+    # Asking for a level still wins over the profile.
+    assert (
+        kid_sudoku_job(harder, Difficulty.EASY, seed=3).answers[0]["answer"]["size"]
+        == 4
+    )
+    # Anything unknown falls back to following the math grade.
+    odd = Profile.from_dict({"name": "R", "math_grade": "1", "sudoku_difficulty": "x"})
+    assert odd.sudoku_difficulty == "" and kid_sudoku_level(odd) is Difficulty.EASY

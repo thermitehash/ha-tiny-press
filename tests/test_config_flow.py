@@ -232,6 +232,7 @@ async def test_profiles_add_edit_remove(
             "difficulty": "medium",
             "math_grade": "1",  # separate from the reading grade
             "maze_difficulty": "",  # follows the Maze difficulty select
+            "sudoku_difficulty": "",  # follows the math grade
             "ha_user": "",
             "daily_limit": 0,  # uses the Kid-mode limits setting
         }

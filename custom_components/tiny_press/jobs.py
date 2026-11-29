@@ -432,7 +432,12 @@ KID_SUDOKU_LEVELS = {
 
 
 def kid_sudoku_level(profile: Profile) -> Difficulty:
-    """Default level by math grade: K-1 easy (4x4), 2-3 medium, 4-5 hard (6x6)."""
+    """Return the kid's sudoku level: their profile's setting, else by math grade.
+
+    By math grade: K-1 easy (4x4), 2-3 medium (6x6), 4-5 hard (6x6).
+    """
+    if profile.sudoku_difficulty:
+        return Difficulty(profile.sudoku_difficulty)
     n = grade_number(profile.math_level)
     return (
         Difficulty.EASY if n <= 1 else Difficulty.MEDIUM if n <= 3 else Difficulty.HARD

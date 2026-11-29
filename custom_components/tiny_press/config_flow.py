@@ -293,6 +293,15 @@ def _kid_schema(profile: Profile | None) -> vol.Schema:
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            vol.Required(
+                "sudoku_difficulty", default=p.sudoku_difficulty or "follow"
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=["follow", *[d.value for d in Difficulty]],
+                    translation_key="kid_sudoku",
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Optional("interests", default=p.interests): TextSelector(),
             vol.Required("stretch", default=p.stretch): BooleanSelector(),
             vol.Optional(
@@ -577,6 +586,11 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                 ""
                 if data.get("maze_difficulty", "follow") == "follow"
                 else data["maze_difficulty"]
+            ),
+            sudoku_difficulty=(
+                ""
+                if data.get("sudoku_difficulty", "follow") == "follow"
+                else data["sudoku_difficulty"]
             ),
             ha_user=_user_from(data),
             interests=(data.get("interests") or "").strip(),

@@ -106,6 +106,7 @@
           "spelling_todo": "Spelling list (to-do list)",
           "math_grade": "Math grade",
           "maze_difficulty": "Maze difficulty",
+          "sudoku_difficulty": "Kid sudoku",
           "ha_user": "Home Assistant user",
           "daily_limit": "Prints per day"
         },
@@ -114,8 +115,9 @@
           "interests": "Free text, for example: dinosaurs, space, horses.",
           "stretch": "Make puzzles one grade harder (reading and math).",
           "spelling_todo": "The only source of spelling words: a to-do list with one word per item. Check a word off once it's learned; the spelling prints use the unchecked words. Without a list, or with every word checked off, the Spelling tile is greyed out on the card.",
-          "math_grade": "Used by math strips and kid sudoku. Grade 1 is single-digit addition and subtraction.",
+          "math_grade": "Used by math strips (and kid sudoku when Kid sudoku follows the math grade). Grade 1 is single-digit addition and subtraction.",
           "maze_difficulty": "This kid's mazes. \"Follow the Maze difficulty select\" uses the device's select; asking for a level (\"print a hard maze\") still wins.",
+          "sudoku_difficulty": "This kid's sudokus: Easy is 4x4, Medium is 6x6, Hard is 6x6 with fewer numbers given. \"Follow the math grade\" uses the math grade (K-1 Easy, 2-3 Medium, 4-5 Hard). Asking for a level (\"print a hard sudoku\") still wins.",
           "ha_user": "Optional. When this person is logged in, the Tiny Press card shows only their prints, limits and story, and kid-mode limits always apply to them.",
           "daily_limit": "Optional. This kid's own daily print limit when kid-mode limits are on. Leave empty to use the Prints per day under Kid-mode limits. The cooldown, hourly and paper limits still apply."
         }
@@ -130,6 +132,7 @@
           "spelling_todo": "[%key:component::tiny_press::options::step::add_kid::data::spelling_todo%]",
           "math_grade": "Math grade",
           "maze_difficulty": "Maze difficulty",
+          "sudoku_difficulty": "[%key:component::tiny_press::options::step::add_kid::data::sudoku_difficulty%]",
           "ha_user": "Home Assistant user",
           "daily_limit": "[%key:component::tiny_press::options::step::add_kid::data::daily_limit%]"
         },
@@ -138,8 +141,9 @@
           "interests": "[%key:component::tiny_press::options::step::add_kid::data_description::interests%]",
           "stretch": "[%key:component::tiny_press::options::step::add_kid::data_description::stretch%]",
           "spelling_todo": "[%key:component::tiny_press::options::step::add_kid::data_description::spelling_todo%]",
-          "math_grade": "Used by math strips and kid sudoku. Grade 1 is single-digit addition and subtraction.",
+          "math_grade": "Used by math strips (and kid sudoku when Kid sudoku follows the math grade). Grade 1 is single-digit addition and subtraction.",
           "maze_difficulty": "This kid's mazes. \"Follow the Maze difficulty select\" uses the device's select; asking for a level (\"print a hard maze\") still wins.",
+          "sudoku_difficulty": "[%key:component::tiny_press::options::step::add_kid::data_description::sudoku_difficulty%]",
           "ha_user": "Optional. When this person is logged in, the Tiny Press card shows only their prints, limits and story, and kid-mode limits always apply to them.",
           "daily_limit": "[%key:component::tiny_press::options::step::add_kid::data_description::daily_limit%]"
         }
@@ -437,6 +441,14 @@
         "easy": "Easy",
         "medium": "Medium",
         "hard": "Hard"
+      }
+    },
+    "kid_sudoku": {
+      "options": {
+        "follow": "Follow the math grade",
+        "easy": "Easy (4x4)",
+        "medium": "Medium (6x6)",
+        "hard": "Hard (6x6)"
       }
     },
     "ascii_style": {
