@@ -103,7 +103,12 @@ class TinyPressStore:
         self.data["last_print"] = last
         history = self.history
         for item in answers:
-            entry = {**item, "printed_at": last["printed_at"]}
+            # Who it was for, so a kid can check only their own answers.
+            entry = {
+                **item,
+                "printed_at": last["printed_at"],
+                "profile": last.get("profile"),
+            }
             history = [
                 entry,
                 *(h for h in history if h["print_id"] != item["print_id"]),

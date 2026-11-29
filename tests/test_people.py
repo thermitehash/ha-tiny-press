@@ -281,3 +281,56 @@ async def test_old_shared_counts_are_kept_today(
     limiter = RateLimiter(store, {"limits_enabled": True})
     limiter.status("")
     assert store.data["limits"]["kids"][""] == {"prints": [stamp], "paper_mm": 12.0}
+
+
+async def test_kids_check_answers_on_screen(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    printer: FakePrinter,
+    freezer: FrozenDateTimeFactory,
+    hass_admin_user: MockUser,
+) -> None:
+    from datetime import timedelta
+
+    freezer.move_to("2026-11-29 15:00:00+00:00")
+    rosie = MockUser(name="Rosie").add_to_hass(hass)
+    sam = MockUser(name="Sam").add_to_hass(hass)
+    await _setup(hass, config_entry, rosie.id, sam.id)
+
+    async def check(user: str | None, code: str, **data: Any) -> dict[str, Any]:
+        return await hass.services.async_call(
+            DOMAIN,
+            "check_answers",
+            {"print_id": code, **data},
+            blocking=True,
+            return_response=True,
+            context=Context(user_id=user),
+        )
+
+    mine = (await _print(hass, None, type="kid_sudoku", profile="rosie"))["print_id"]
+    maxs = (await _print(hass, None, type="maze", profile="max"))["print_id"]
+    adult = (await _print(hass, sam.id, type="sudoku"))["print_id"]
+
+    # Too soon: the answers unlock 10 minutes after printing.
+    with pytest.raises(ServiceValidationError, match="unlock in 10 min"):
+        await check(rosie.id, mine)
+    # Parents can look straight away, and no paper is used.
+    store = config_entry.runtime_data.store
+    paper, last = store.paper_used_mm, store.last_print
+    shown = await check(hass_admin_user.id, f"#{mine.lower()}")
+    assert shown["image"].startswith("data:image/png") and shown["type"] == "kid_sudoku"
+    # Shown on screen: nothing printed, no paper used.
+    assert store.paper_used_mm == paper and store.last_print == last
+
+    freezer.tick(timedelta(minutes=11))
+    assert (await check(rosie.id, mine))["print_id"] == mine
+    # A kid sees only their own kid puzzles.
+    for code in (maxs, adult):
+        with pytest.raises(ServiceValidationError, match="Ask a grown-up"):
+            await check(rosie.id, code)
+    # A kid-mode card on a shared account: any kid puzzle, not adult ones.
+    assert (await check(None, maxs, kid_mode=True))["type"] == "maze"
+    with pytest.raises(ServiceValidationError, match="Ask a grown-up"):
+        await check(None, adult, kid_mode=True)
+    with pytest.raises(ServiceValidationError, match="no answer key"):
+        await check(None, "ZZZZ")

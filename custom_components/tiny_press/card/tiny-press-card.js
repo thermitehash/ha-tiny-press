@@ -6,7 +6,7 @@
  * Nothing prints unless someone presses a button.
  */
 
-const CARD_VERSION = "0.14.3";
+const CARD_VERSION = "0.15.0";
 
 const PRINTS = {
   maze: { label: "Maze", icon: "mdi:map-marker-path" },
@@ -108,7 +108,7 @@ class TinyPressCard extends HTMLElement {
           title: "Title",
           device_id: "Printer (only needed with more than one)",
           buttons: "Buttons",
-          kid_mode: "Kid mode (hold to print, no settings or answers)",
+          kid_mode: "Kid mode (hold to print, no settings; answers only by code, after a wait)",
           show_preview: "Preview before printing",
           ignore_limits: "Parent card: ignore kid-mode limits",
           history:
@@ -149,7 +149,8 @@ class TinyPressCard extends HTMLElement {
       .join("|");
     if (signature !== this._signature) {
       this._signature = signature;
-      this._render();
+      // Don't redraw under a kid typing a code (it would drop the keyboard).
+      if (!(this._state.check && !this._state.check.result)) this._render();
     }
   }
 
@@ -639,10 +640,43 @@ class TinyPressCard extends HTMLElement {
     const id = last.attributes.print_id ? ` #${esc(last.attributes.print_id)}` : "";
     const when = last.attributes.printed_at ? new Date(last.attributes.printed_at) : null;
     const time = when ? when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const check = `<button class="link" data-action="check-open"><ha-icon icon="mdi:magnify"></ha-icon>Check answers</button>`;
     const answers = this._kidMode()
-      ? ""
-      : `<button class="link" data-action="answers"><ha-icon icon="mdi:check-decagram-outline"></ha-icon>Answers</button>`;
-    return `<div class="last"><span>Last: ${esc(label)}${id} · ${esc(time)}</span>${answers}</div>`;
+      ? check
+      : `${check}<button class="link" data-action="answers"><ha-icon icon="mdi:check-decagram-outline"></ha-icon>Print answers</button>`;
+    return `<div class="last"><span>Last: ${esc(label)}${id} · ${esc(time)}</span><span class="links">${answers}</span></div>`;
+  }
+
+  // Check answers: type the code from a puzzle's footer, see the key on screen.
+  _checkHtml() {
+    const ck = this._state.check;
+    if (ck.result) {
+      return `<div class="preview">
+        <div class="paper"><img alt="Answers for ${esc(ck.result.print_id)}" src="${esc(ck.result.image)}"></div>
+        <div class="pv-meta">Answers for #${esc(ck.result.print_id)}</div>
+        <div class="pv-actions"><button class="primary" data-action="check-close">Done</button></div>
+      </div>`;
+    }
+    return `<div class="check">
+      <label for="tp-code">Type the code at the bottom of your puzzle</label>
+      <input id="tp-code" class="code" maxlength="6" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" placeholder="#ABCD" value="${esc(ck.code || "")}">
+      <div class="pv-actions">
+        <button class="ghost" data-action="check-close">Cancel</button>
+        <button class="primary" data-action="check-go" ${this._state.busy || !(ck.code || "").replace("#", "").trim() ? "disabled" : ""}>
+          <ha-icon icon="mdi:check-decagram-outline"></ha-icon>Show answers
+        </button>
+      </div>
+    </div>`;
+  }
+
+  _checkAnswers() {
+    const code = (this._state.check?.code || "").trim();
+    if (!code) return;
+    this._run(async () => {
+      const res = await this._call("check_answers", { print_id: code, kid_mode: this._kidMode() }, true);
+      if (this._state.check) this._state.check.result = res?.response;
+    });
   }
 
   _previewHtml() {
@@ -687,7 +721,7 @@ class TinyPressCard extends HTMLElement {
         ${kid || !buttons.includes("story") ? "" : this._chipsHtml("storyLength", "Story")}
         ${kid || !hasAdult || this._viewer().mode === "admin" ? "" : this._chipsHtml("adultProfile", "Adult")}
         ${kid || !hasAdult ? "" : this._chipsHtml("sudokuDifficulty", "Sudoku")}
-        ${this._state.preview ? this._previewHtml() : `
+        ${this._state.check ? this._checkHtml() : this._state.preview ? this._previewHtml() : `
           <div class="grid ${kid ? "kid" : ""}">
             ${buttons
               .map(
@@ -700,8 +734,8 @@ class TinyPressCard extends HTMLElement {
               )
               .join("")}
           </div>`}
-        ${this._state.preview ? "" : this._historyHtml()}
-        ${this._state.preview ? "" : this._feedsHtml()}
+        ${this._state.preview || this._state.check ? "" : this._historyHtml()}
+        ${this._state.preview || this._state.check ? "" : this._feedsHtml()}
         ${this._state.busy ? `<div class="notice">${esc(this._state.working || "Working on it…")}</div>` : ""}
         ${this._state.message ? `<div class="notice ${this._state.tone}">${esc(this._state.message)}</div>` : ""}
         ${this._lastPrintHtml()}`;
@@ -736,6 +770,18 @@ class TinyPressCard extends HTMLElement {
     );
     const act = (name, fn) => root.querySelectorAll(`[data-action="${name}"]`).forEach((b) => b.addEventListener("click", fn));
     act("answers", () => this._answers());
+    act("check-open", () => { this._state.check = { code: "" }; this._render(); this.shadowRoot.querySelector("#tp-code")?.focus(); });
+    act("check-close", () => { this._state.check = null; this._render(); });
+    act("check-go", () => this._checkAnswers());
+    const codeBox = root.querySelector("#tp-code");
+    if (codeBox) {
+      codeBox.addEventListener("input", () => {
+        this._state.check.code = codeBox.value.toUpperCase();
+        const go = root.querySelector('[data-action="check-go"]');
+        if (go) go.disabled = this._state.busy || !this._state.check.code.replace("#", "").trim();
+      });
+      codeBox.addEventListener("keydown", (e) => { if (e.key === "Enter") this._checkAnswers(); });
+    }
     root.querySelectorAll("[data-history]").forEach((b) =>
       b.addEventListener("click", () => this._history(Number(b.dataset.history)))
     );
@@ -812,6 +858,13 @@ const STYLES = `
   .seg-gap { display: inline-block; width: 10px; }
   .tile:not(:disabled):active { transform: scale(0.97); }
   .fill { position: absolute; inset: 0; width: 0; background: color-mix(in srgb, var(--primary-color) 35%, transparent); }
+  .last .links { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .check { display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
+  .check label { font-weight: 600; text-align: center; }
+  .check .code { font: 700 2rem/1.2 ui-monospace, monospace; text-align: center; letter-spacing: 0.2em;
+    text-transform: uppercase; padding: 10px; border-radius: 12px; width: 100%; box-sizing: border-box;
+    border: 2px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff);
+    color: var(--primary-text-color, #212121); }
   .holding .fill { width: 100%; transition: width var(--hold-ms, 800ms) linear; }
   .progress { position: absolute; inset: 0 auto 0 0; width: 0;
     background: color-mix(in srgb, var(--success-color, #43a047) 45%, transparent);

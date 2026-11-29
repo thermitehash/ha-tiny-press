@@ -11,7 +11,7 @@ A Home Assistant integration that turns an Epson receipt printer into a househol
 - **Home Assistant:** 2026.11.0 or newer
 - **Nothing prints on a schedule.** Tiny Press ships no schedules or time-based automations. The only automatic printing is feed auto-print, which is off until you switch it on for a feed.
 
-> **Status: v0.14.3.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
+> **Status: v0.15.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
 
 <!-- Screenshot placeholders -->
 <!-- ![Device page](docs/images/device.png) -->
@@ -285,6 +285,10 @@ Draws a print without printing it. Returns `image` (a PNG data URI), `seed` and 
 
 Prints the answer key for the newest puzzle, or for a footer ID: `print_id: K7Q2`. Answer keys are kept for the last 20 puzzles.
 
+### `tiny_press.check_answers`
+
+Shows a puzzle's answer key without printing it: `print_id: K7Q2` returns the key as an image. The card's **Check answers** link uses this. In kid mode (a kid's own login, or `kid_mode: true` from a kid-mode card), only kid puzzles count, a kid's own login sees only their own puzzles, and the answers unlock a while after printing (**Minutes before kids can check answers** under Kid-mode limits, default 10). Parents can check any code at any time.
+
 ### `tiny_press.print_text`
 
 ```yaml
@@ -340,7 +344,7 @@ Tiny Press includes a dashboard card. It adds itself to your dashboard resources
 ```yaml
 type: custom:tiny-press-card
 title: Rosie's printer
-kid_mode: true          # hold-to-print, no settings or answers, shows limits
+kid_mode: true          # hold-to-print, no settings, shows limits; answers only via Check answers
 show_preview: false     # true: see the print first, then Shuffle or Print
 buttons: [maze, word_search, math, kid_sudoku, spelling, joke, kid_pack, story, next_chapter, sudoku, crossword, cryptogram, puzzle_pack, morning_slip, weather]
 # ignore_limits: true   # for a parents' dashboard
@@ -369,6 +373,8 @@ feeds:                  # optional feed buttons (hidden in kid mode)
 ## Kid-mode limits
 
 Under **Configure → Kid-mode limits** you can turn on a wait between prints (default 2 minutes), prints per hour (4), prints per day (10) and a daily paper budget (1.5 m).
+
+**Checking answers.** Every puzzle prints with a code in its footer (like **#MUQT**). On the card, **Check answers** asks for that code and shows the filled-in answer key on screen, with no paper. Kids can check their own puzzles once **Minutes before kids can check answers** has passed since printing (default 10; 0 = straight away), so they can't peek before trying. Parents can check any code at any time, and still have **Print answers**.
 
 - **Each kid has their own limits.** A print counts against the kid it's for, so one kid's cooldown never blocks another. Counts reset at midnight.
 - **Who they apply to:** kid prints from every button, card, action and voice phrase.

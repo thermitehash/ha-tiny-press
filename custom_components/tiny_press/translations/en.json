@@ -191,11 +191,13 @@
           "limit_per_hour": "Prints per hour",
           "limit_per_day": "Prints per day",
           "limit_paper_mm_day": "Paper per day",
-          "limit_admins_skip": "Admin users skip the limits"
+          "limit_admins_skip": "Admin users skip the limits",
+          "answer_wait_min": "Minutes before kids can check answers"
         },
         "data_description": {
           "limit_per_hour": "0 means no hourly limit.",
-          "limit_admins_skip": "Leave off if a shared wall tablet is signed in as an admin."
+          "limit_admins_skip": "Leave off if a shared wall tablet is signed in as an admin.",
+          "answer_wait_min": "On the card, kids can check their answers by typing the code from the puzzle's footer. The answers appear on screen this many minutes after the puzzle printed (0 = straight away). Parents can always check."
         }
       },
       "add_feed": {
@@ -693,6 +695,12 @@
     },
     "camera_failed": {
       "message": "Couldn't get a snapshot from {camera}."
+    },
+    "answers_not_yours": {
+      "message": "The answers for {print_id} aren't available here. Ask a grown-up to check them."
+    },
+    "answers_too_soon": {
+      "message": "Keep going! The answers unlock in {minutes} min."
     }
   },
   "services": {
@@ -1009,6 +1017,24 @@
         "title": {
           "name": "Title",
           "description": "Optional heading above the art."
+        }
+      }
+    },
+    "check_answers": {
+      "name": "Check answers",
+      "description": "Returns a puzzle's answer key as an image, found by the code in its footer, without printing. In kid mode only kid puzzles count, a kid's own login sees only their own, and answers unlock a set time after printing.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Only needed when more than one Tiny Press printer is set up."
+        },
+        "print_id": {
+          "name": "Code",
+          "description": "The code in the puzzle's footer, for example #MUQT."
+        },
+        "kid_mode": {
+          "name": "Kid mode",
+          "description": "Apply the kid rules (own kid puzzles only, after the wait), as a kid-mode card does."
         }
       }
     }
