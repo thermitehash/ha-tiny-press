@@ -36,7 +36,7 @@ from ..generators.story import Story
 from ..generators.sudoku import Sudoku
 from ..generators.weather import WeatherReport, condition_label
 from ..generators.word_search import WordSearch
-from .canvas import MARGIN, Canvas, font, wrap
+from .canvas import MARGIN, PHOTO_INK, Canvas, font, wrap
 from .qr import qr_image, qr_version
 
 # No 0/O, 1/I/L, 5/S, 2/Z, 8/B: the ID is read off paper by a person.
@@ -89,7 +89,9 @@ def image_page(width: int, path: Path, footer: Footer) -> Canvas:
     canvas = Canvas(width)
     with Image.open(path) as img:
         img.load()
-        canvas.image(img)
+        canvas.image(
+            ImageOps.autocontrast(img.convert("L"), cutoff=1), max_ink=PHOTO_INK
+        )
     canvas.space(12)
     canvas.footer(*footer.fields())
     return canvas
@@ -1198,7 +1200,10 @@ def morning_page(width: int, slip: MorningSlip, footer: Footer) -> Canvas:
         canvas.space(4)
         # The poster itself, dithered to printer dots (ASCII art can't carry
         # a poster's detail). A little extra contrast keeps it crisp.
-        canvas.image(ImageOps.autocontrast(movie.poster.convert("L"), cutoff=1))
+        canvas.image(
+            ImageOps.autocontrast(movie.poster.convert("L"), cutoff=1),
+            max_ink=PHOTO_INK,
+        )
         canvas.space(2)
         canvas.text(movie.credit, px=16, align="center")
     for name, items in slip.todos:

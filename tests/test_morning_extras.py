@@ -92,3 +92,22 @@ def test_slip_with_addresses_and_qr_codes(width: int) -> None:
         .render()[0]
         .height
     )
+
+
+def test_photos_print_with_capped_ink() -> None:
+    from PIL import Image
+
+    from custom_components.tiny_press.render.canvas import PHOTO_INK, Canvas
+
+    black = Image.new("L", (400, 300), 0)
+    for max_ink, expect in ((1.0, 1.0), (PHOTO_INK, PHOTO_INK)):
+        canvas = Canvas(576)
+        canvas.image(black, max_ink=max_ink)
+        block = canvas.blocks[-1]
+        inner = block.crop(
+            ((576 - canvas.inner) // 2, 0, (576 + canvas.inner) // 2, block.height)
+        )
+        dots = sum(1 for p in inner.get_flattened_data() if p == 0) / (
+            inner.width * inner.height
+        )
+        assert abs(dots - expect) < 0.03

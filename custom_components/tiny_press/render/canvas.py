@@ -58,6 +58,9 @@ def wrap(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
     return lines
 
 
+PHOTO_INK = 0.7  # photos and posters: at most 70% dots, for a quieter print
+
+
 @dataclass
 class Canvas:
     """A stack of greyscale blocks that becomes one 1-bit image."""
@@ -125,14 +128,29 @@ class Canvas:
             )
         self.blocks.append(block)
 
-    def image(self, img: Image.Image, *, dither: bool = True, fit: bool = True) -> None:
-        """Add a picture, scaled to the inner width and converted to 1-bit."""
+    def image(
+        self,
+        img: Image.Image,
+        *,
+        dither: bool = True,
+        fit: bool = True,
+        max_ink: float = 1.0,
+    ) -> None:
+        """Add a picture, scaled to the inner width and converted to 1-bit.
+
+        ``max_ink`` caps how dark the darkest areas print (0.7 = at most 70%
+        of dots). Big dark areas make a thermal printer slow down and stop
+        and start, which is loud; photos print smoother and quieter capped.
+        """
         img = ImageOps.exif_transpose(img)
         if img.mode in ("RGBA", "LA", "P"):
             img = img.convert("RGBA")
             backdrop = Image.new("RGBA", img.size, (255, 255, 255, 255))
             img = Image.alpha_composite(backdrop, img)
         img = img.convert("L")
+        if max_ink < 1.0:
+            floor = round(255 * (1 - max_ink))
+            img = img.point(lambda v: floor + v * (255 - floor) // 255)
         if fit and img.width != self.inner:
             ratio = self.inner / img.width
             img = img.resize(
