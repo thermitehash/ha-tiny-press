@@ -374,7 +374,7 @@ feeds:                  # optional feed buttons (hidden in kid mode)
 
 Under **Configure → Kid-mode limits** you can turn on a wait between prints (default 2 minutes), prints per hour (4), prints per day (10) and a daily paper budget (1.5 m).
 
-**Checking answers.** Every puzzle prints with a code in its footer (like **#MUQT**). On the card, **Check answers** asks for that code and shows the filled-in answer key on screen, with no paper. Kids can check their own puzzles once **Minutes before kids can check answers** has passed since printing (default 10; 0 = straight away), so they can't peek before trying. Parents can check any code at any time, and still have **Print answers**.
+**Checking answers.** Every puzzle prints with a code in its footer (like **#MUQT**). On the card, **Check answers** asks for that code and shows the filled-in answer key on screen, with no paper. Kids can check their own puzzles once **Minutes before kids can check answers** has passed since printing (default 10; 0 = straight away), so they can't peek before trying. Parents can check any code at any time, and still have **Print answers**. Every puzzle has its own code, including each puzzle in a pack and each half of the spelling sheet, so checking one never reveals the others.
 
 - **Each kid has their own limits.** A print counts against the kid it's for, so one kid's cooldown never blocks another. Counts reset at midnight.
 - **Who they apply to:** kid prints from every button, card, action and voice phrase.

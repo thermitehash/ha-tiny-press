@@ -269,3 +269,26 @@ async def test_empty_todo_has_no_words(
         await _print(hass, type="spelling", seed=1)
     profiles = hass.states.get("select.tiny_press_kid_profile").attributes["profiles"]
     assert profiles[0]["spelling_todo"] == "todo.rosie_spelling"
+
+
+def test_each_spelling_half_has_its_own_code() -> None:
+    from custom_components.tiny_press import jobs
+    from custom_components.tiny_press.profiles import Profile
+
+    kid = Profile(id="r", kind="kid", name="Rosie", grade="2")
+    job = jobs.spelling_job(kid, ["because", "friend", "said"], seed=4)
+    (first, second) = job.answers
+    assert first["print_id"] == job.print_id != second["print_id"]
+    assert (first["answer"]["part"], second["answer"]["part"]) == (
+        "unscramble",
+        "letters",
+    )
+    page = job.build(576).render()[0]
+    # Each answer key shows only its own half.
+    keys = [jobs.answer_job(a).build(576).render()[0] for a in job.answers]
+    assert all(k.height < page.height * 0.75 for k in keys)
+    # A key saved before the split still shows both halves.
+    old = {**first, "answer": {k: v for k, v in first["answer"].items() if k != "part"}}
+    assert jobs.answer_job(old).build(576).render()[0].height > max(
+        k.height for k in keys
+    )
