@@ -20,6 +20,7 @@
 | — | 0.14.0 ✅ | Full-width dense ASCII art (banners, a new picture print, and movie posters for movie outings on the morning slip); morning slip: short address under calendar events and a row of QR codes under the headlines |
 | — | 0.14.1 ✅ | Morning slip prints the real movie poster instead of ASCII art; word of the day fixed for the day and no repeats within a year (475 words) |
 | — | 0.14.2 ✅ | Quieter photo prints: posters and pictures capped at about 70% dots |
+| — | 0.15.0 ✅ | Check answers on the card by code (on screen, after a wait for kids); kid sudoku level per kid |
 | 7 | — | Skylight (planning only, below) |
 | later | — | Selfie prints and AI-generated kid-safe pictures (planning only, below) |
 | later | — | Recipe prints from Tandoor (idea, below) |

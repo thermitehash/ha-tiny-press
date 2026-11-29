@@ -376,8 +376,10 @@ def answer_job(entry: dict) -> PrintJob:
             tuple(tuple(b) for b in data["blanks"]),
         )
 
+        part = data.get("part")  # None: a key saved before the halves split
+
         def build(width: int) -> Canvas:
-            return layout.spelling_page(width, sheet_s, footer, answer=True)
+            return layout.spelling_page(width, sheet_s, footer, answer=True, part=part)
 
     elif kind == PrintType.SPELLING_SEARCH:
         grid_s = word_search.WordSearch(
@@ -432,7 +434,12 @@ KID_SUDOKU_LEVELS = {
 
 
 def kid_sudoku_level(profile: Profile) -> Difficulty:
-    """Default level by math grade: K-1 easy (4x4), 2-3 medium, 4-5 hard (6x6)."""
+    """Return the kid's sudoku level: their profile's setting, else by math grade.
+
+    By math grade: K-1 easy (4x4), 2-3 medium (6x6), 4-5 hard (6x6).
+    """
+    if profile.sudoku_difficulty:
+        return Difficulty(profile.sudoku_difficulty)
     n = grade_number(profile.math_level)
     return (
         Difficulty.EASY if n <= 1 else Difficulty.MEDIUM if n <= 3 else Difficulty.HARD
@@ -481,8 +488,12 @@ def spelling_job(
     """Build unscramble and missing-letter practice for a spelling list."""
     seed = new_seed() if seed is None else seed
     print_id = _id("spelling", seed)
+    letters_id = _id("spelling-letters", seed)  # each half has its own code
     sheet = spelling.generate(words, seed)
-    footer = layout.Footer("Spelling", print_id, _today(), f"{len(sheet.words)} words")
+    count = f"{len(sheet.words)} words"
+    footer = layout.Footer("Unscramble", print_id, _today(), count)
+    letters_footer = layout.Footer("Missing letters", letters_id, _today(), count)
+    data = {**sheet.answer(), "seed": seed}
     return PrintJob(
         type=PrintType.SPELLING,
         label="Spelling",
@@ -492,11 +503,20 @@ def spelling_job(
             {
                 "print_id": print_id,
                 "type": PrintType.SPELLING,
-                "answer": {**sheet.answer(), "seed": seed},
+                "answer": {**data, "part": "unscramble"},
+            },
+            {
+                "print_id": letters_id,
+                "type": PrintType.SPELLING,
+                "answer": {**data, "part": "letters"},
             },
         ),
         build=lambda width: layout.spelling_page(
-            width, sheet, footer, who=profile.display_name
+            width,
+            sheet,
+            footer,
+            who=profile.display_name,
+            letters_footer=letters_footer,
         ),
     )
 

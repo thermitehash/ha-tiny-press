@@ -120,6 +120,22 @@ print_ascii_art:
       selector:
         text:
 
+check_answers:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: tiny_press
+    print_id:
+      required: true
+      example: "#MUQT"
+      selector:
+        text:
+    kid_mode:
+      default: false
+      selector:
+        boolean:
+
 preview:
   fields:
     config_entry_id:

@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 import io
 import logging
+import math
 from pathlib import Path
 import re
 from typing import Any
@@ -91,7 +92,7 @@ from .generators.feeds import MAX_ITEMS, WIKIQUOTE_CREDIT
 from .generators.jokes import Joke, pick_themed
 from .generators.story import pick_offline
 from .generators.weather import WeatherReport, build_report
-from .limits import KID_TYPES
+from .limits import CONF_ANSWER_WAIT, DEFAULTS as LIMIT_DEFAULTS, KID_TYPES
 from .profiles import ADULT, KID, Profile, load_profiles
 
 _LOGGER = logging.getLogger(__name__)
@@ -213,6 +214,13 @@ PRINT_FEED_SCHEMA = vol.Schema(
 )
 PRINT_ANSWERS_SCHEMA = vol.Schema(
     {**ENTRY_FIELD, vol.Optional(ATTR_PRINT_ID): cv.string}
+)
+CHECK_ANSWERS_SCHEMA = vol.Schema(
+    {
+        **ENTRY_FIELD,
+        vol.Required(ATTR_PRINT_ID): vol.All(cv.string, vol.Length(min=1, max=12)),
+        vol.Optional("kid_mode", default=False): cv.boolean,
+    }
 )
 PRINT_TEXT_SCHEMA = vol.Schema(
     {
@@ -1219,6 +1227,59 @@ async def _is_admin(hass: HomeAssistant, call: ServiceCall) -> bool:
     return bool(user and user.is_admin)
 
 
+async def async_check_answers(
+    coordinator: TinyPressCoordinator,
+    print_id: str,
+    *,
+    kid: Profile | None = None,
+    kid_mode: bool = False,
+) -> dict[str, Any]:
+    """Show a puzzle's answer key on screen (no paper), found by its code.
+
+    In kid mode (a kid's own login, or a kid-mode card) only kid puzzles
+    count, a logged-in kid sees only their own, and the answers unlock a
+    while after printing (Kid-mode limits → minutes before answers), so a
+    kid can't peek straight away. Parents can check any code at any time.
+    """
+    entry = coordinator.store.find_answer(print_id)
+    if entry is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="no_answers",
+            translation_placeholders={"print_id": print_id},
+        )
+    if kid_mode:
+        mine = kid is None or entry.get("profile") in (None, kid.name)
+        if entry["type"] not in KID_TYPES or not mine:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="answers_not_yours",
+                translation_placeholders={"print_id": entry["print_id"]},
+            )
+        wait = int(
+            coordinator.config_entry.options.get(
+                CONF_ANSWER_WAIT, LIMIT_DEFAULTS[CONF_ANSWER_WAIT]
+            )
+        )
+        printed = dt_util.parse_datetime(str(entry.get("printed_at") or ""))
+        if printed is not None and wait:
+            left = printed + timedelta(minutes=wait) - dt_util.utcnow()
+            if left.total_seconds() > 0:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="answers_too_soon",
+                    translation_placeholders={
+                        "minutes": str(max(1, math.ceil(left.total_seconds() / 60)))
+                    },
+                )
+    preview = await coordinator.async_preview(partial(jobs.answer_job, entry))
+    return {
+        "print_id": entry["print_id"],
+        "type": entry["type"],
+        "image": preview["image"],
+    }
+
+
 async def caller_rules(
     hass: HomeAssistant, call: ServiceCall, coordinator: TinyPressCoordinator
 ) -> tuple[str | None, bool]:
@@ -1516,11 +1577,31 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return await coordinator.async_print(job)
 
+    async def handle_check_answers(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call)
+        linked = linked_profile(coordinator, call.context.user_id)
+        kid_user = linked is not None and linked.kind == KID
+        if kid_user and await _is_admin(hass, call):
+            kid_user = False
+        return await async_check_answers(
+            coordinator,
+            call.data[ATTR_PRINT_ID],
+            kid=linked if kid_user else None,
+            kid_mode=call.data["kid_mode"] or kid_user,
+        )
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_PREVIEW,
         handle_preview,
         schema=PREVIEW_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "check_answers",
+        handle_check_answers,
+        schema=CHECK_ANSWERS_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
     for name, handler, schema in (

@@ -106,6 +106,7 @@
           "spelling_todo": "Spelling list (to-do list)",
           "math_grade": "Math grade",
           "maze_difficulty": "Maze difficulty",
+          "sudoku_difficulty": "Kid sudoku",
           "ha_user": "Home Assistant user",
           "daily_limit": "Prints per day"
         },
@@ -114,8 +115,9 @@
           "interests": "Free text, for example: dinosaurs, space, horses.",
           "stretch": "Make puzzles one grade harder (reading and math).",
           "spelling_todo": "The only source of spelling words: a to-do list with one word per item. Check a word off once it's learned; the spelling prints use the unchecked words. Without a list, or with every word checked off, the Spelling tile is greyed out on the card.",
-          "math_grade": "Used by math strips and kid sudoku. Grade 1 is single-digit addition and subtraction.",
+          "math_grade": "Used by math strips (and kid sudoku when Kid sudoku follows the math grade). Grade 1 is single-digit addition and subtraction.",
           "maze_difficulty": "This kid's mazes. \"Follow the Maze difficulty select\" uses the device's select; asking for a level (\"print a hard maze\") still wins.",
+          "sudoku_difficulty": "This kid's sudokus: Easy is 4x4, Medium is 6x6, Hard is 6x6 with fewer numbers given. \"Follow the math grade\" uses the math grade (K-1 Easy, 2-3 Medium, 4-5 Hard). Asking for a level (\"print a hard sudoku\") still wins.",
           "ha_user": "Optional. When this person is logged in, the Tiny Press card shows only their prints, limits and story, and kid-mode limits always apply to them.",
           "daily_limit": "Optional. This kid's own daily print limit when kid-mode limits are on. Leave empty to use the Prints per day under Kid-mode limits. The cooldown, hourly and paper limits still apply."
         }
@@ -130,6 +132,7 @@
           "spelling_todo": "Spelling list (to-do list)",
           "math_grade": "Math grade",
           "maze_difficulty": "Maze difficulty",
+          "sudoku_difficulty": "Kid sudoku",
           "ha_user": "Home Assistant user",
           "daily_limit": "Prints per day"
         },
@@ -138,8 +141,9 @@
           "interests": "Free text, for example: dinosaurs, space, horses.",
           "stretch": "Make puzzles one grade harder (reading and math).",
           "spelling_todo": "The only source of spelling words: a to-do list with one word per item. Check a word off once it's learned; the spelling prints use the unchecked words. Without a list, or with every word checked off, the Spelling tile is greyed out on the card.",
-          "math_grade": "Used by math strips and kid sudoku. Grade 1 is single-digit addition and subtraction.",
+          "math_grade": "Used by math strips (and kid sudoku when Kid sudoku follows the math grade). Grade 1 is single-digit addition and subtraction.",
           "maze_difficulty": "This kid's mazes. \"Follow the Maze difficulty select\" uses the device's select; asking for a level (\"print a hard maze\") still wins.",
+          "sudoku_difficulty": "This kid's sudokus: Easy is 4x4, Medium is 6x6, Hard is 6x6 with fewer numbers given. \"Follow the math grade\" uses the math grade (K-1 Easy, 2-3 Medium, 4-5 Hard). Asking for a level (\"print a hard sudoku\") still wins.",
           "ha_user": "Optional. When this person is logged in, the Tiny Press card shows only their prints, limits and story, and kid-mode limits always apply to them.",
           "daily_limit": "Optional. This kid's own daily print limit when kid-mode limits are on. Leave empty to use the Prints per day under Kid-mode limits. The cooldown, hourly and paper limits still apply."
         }
@@ -187,11 +191,13 @@
           "limit_per_hour": "Prints per hour",
           "limit_per_day": "Prints per day",
           "limit_paper_mm_day": "Paper per day",
-          "limit_admins_skip": "Admin users skip the limits"
+          "limit_admins_skip": "Admin users skip the limits",
+          "answer_wait_min": "Minutes before kids can check answers"
         },
         "data_description": {
           "limit_per_hour": "0 means no hourly limit.",
-          "limit_admins_skip": "Leave off if a shared wall tablet is signed in as an admin."
+          "limit_admins_skip": "Leave off if a shared wall tablet is signed in as an admin.",
+          "answer_wait_min": "On the card, kids can check their answers by typing the code from the puzzle's footer. The answers appear on screen this many minutes after the puzzle printed (0 = straight away). Parents can always check."
         }
       },
       "add_feed": {
@@ -439,6 +445,14 @@
         "hard": "Hard"
       }
     },
+    "kid_sudoku": {
+      "options": {
+        "follow": "Follow the math grade",
+        "easy": "Easy (4x4)",
+        "medium": "Medium (6x6)",
+        "hard": "Hard (6x6)"
+      }
+    },
     "ascii_style": {
       "options": {
         "auto": "Auto",
@@ -681,6 +695,12 @@
     },
     "camera_failed": {
       "message": "Couldn't get a snapshot from {camera}."
+    },
+    "answers_not_yours": {
+      "message": "The answers for {print_id} aren't available here. Ask a grown-up to check them."
+    },
+    "answers_too_soon": {
+      "message": "Keep going! The answers unlock in {minutes} min."
     }
   },
   "services": {
@@ -997,6 +1017,24 @@
         "title": {
           "name": "Title",
           "description": "Optional heading above the art."
+        }
+      }
+    },
+    "check_answers": {
+      "name": "Check answers",
+      "description": "Returns a puzzle's answer key as an image, found by the code in its footer, without printing. In kid mode only kid puzzles count, a kid's own login sees only their own, and answers unlock a set time after printing.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Only needed when more than one Tiny Press printer is set up."
+        },
+        "print_id": {
+          "name": "Code",
+          "description": "The code in the puzzle's footer, for example #MUQT."
+        },
+        "kid_mode": {
+          "name": "Kid mode",
+          "description": "Apply the kid rules (own kid puzzles only, after the wait), as a kid-mode card does."
         }
       }
     }

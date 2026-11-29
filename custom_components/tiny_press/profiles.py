@@ -50,6 +50,7 @@ class Profile:
     difficulty: str = Difficulty.MEDIUM.value  # adults
     math_grade: str = ""  # kids: empty means the same as the reading grade
     maze_difficulty: str = ""  # kids: empty follows the Maze difficulty select
+    sudoku_difficulty: str = ""  # kids: empty follows the math grade
     ha_user: str = ""  # the Home Assistant user this profile belongs to, if any
     daily_limit: int = 0  # kids: prints per day; 0 uses the Kid-mode limits setting
 
@@ -104,6 +105,11 @@ class Profile:
             maze_difficulty=(
                 str(data["maze_difficulty"])
                 if data.get("maze_difficulty") in {d.value for d in Difficulty}
+                else ""
+            ),
+            sudoku_difficulty=(
+                str(data["sudoku_difficulty"])
+                if data.get("sudoku_difficulty") in {d.value for d in Difficulty}
                 else ""
             ),
         )

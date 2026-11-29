@@ -26,6 +26,7 @@ CONF_PER_HOUR = "limit_per_hour"
 CONF_PER_DAY = "limit_per_day"
 CONF_PAPER_MM_DAY = "limit_paper_mm_day"
 CONF_ADMINS_SKIP = "limit_admins_skip"
+CONF_ANSWER_WAIT = "answer_wait_min"  # minutes before a kid can check answers
 
 DEFAULTS: dict[str, Any] = {
     CONF_LIMITS_ENABLED: False,
@@ -34,6 +35,7 @@ DEFAULTS: dict[str, Any] = {
     CONF_PER_DAY: 10,
     CONF_PAPER_MM_DAY: 1500,
     CONF_ADMINS_SKIP: False,
+    CONF_ANSWER_WAIT: 10,
 }
 
 KID_TYPES = frozenset(

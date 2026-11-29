@@ -806,8 +806,15 @@ def spelling_page(
     *,
     answer: bool = False,
     who: str | None = None,
+    letters_footer: Footer | None = None,
+    part: str | None = None,
 ) -> Canvas:
-    """Lay out unscramble and missing-letter practice (or the answer key)."""
+    """Lay out unscramble and missing-letter practice (or the answer key).
+
+    With ``letters_footer`` each half ends with its own footer and code, so
+    checking one half's answers doesn't give away the other. ``part``
+    ("unscramble" or "letters") lays out just that half (an answer key).
+    """
     canvas = Canvas(width)
     canvas.title("Spelling answers" if answer else kid_title("Spelling practice", who))
     canvas.space(4)
@@ -834,16 +841,25 @@ def spelling_page(
                 )
         return img
 
-    canvas.text("Unscramble the words", px=26, bold=True)
-    canvas.drawing(
-        rows(
-            [
-                (f"{i + 1:>2}. {w.upper()}", sheet.words[i] if answer else "")
-                for i, w in enumerate(sheet.scrambled)
-            ]
+    if part != "letters":
+        canvas.text("Unscramble the words", px=26, bold=True)
+        canvas.drawing(
+            rows(
+                [
+                    (f"{i + 1:>2}. {w.upper()}", sheet.words[i] if answer else "")
+                    for i, w in enumerate(sheet.scrambled)
+                ]
+            )
         )
-    )
-    canvas.rule(dashed=True)
+        if part == "unscramble":
+            canvas.space(6)
+            canvas.footer(*footer.fields())
+            return canvas
+        if letters_footer is not None:
+            canvas.space(6)
+            canvas.footer(*footer.fields())
+            canvas.space(8)
+        canvas.rule(dashed=True)
     canvas.text("Fill in the missing letters", px=26, bold=True)
     canvas.drawing(
         rows(
@@ -857,7 +873,7 @@ def spelling_page(
         )
     )
     canvas.space(6)
-    canvas.footer(*footer.fields())
+    canvas.footer(*(letters_footer or footer).fields())
     return canvas
 
 

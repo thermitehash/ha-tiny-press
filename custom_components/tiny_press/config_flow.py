@@ -89,6 +89,7 @@ from .generators.morning import BOTTOM_OPTIONS
 from .jobs import test_page_job
 from .limits import (
     CONF_ADMINS_SKIP,
+    CONF_ANSWER_WAIT,
     CONF_COOLDOWN_S,
     CONF_LIMITS_ENABLED,
     CONF_PAPER_MM_DAY,
@@ -290,6 +291,15 @@ def _kid_schema(profile: Profile | None) -> vol.Schema:
                 SelectSelectorConfig(
                     options=["follow", *[d.value for d in Difficulty]],
                     translation_key="kid_maze",
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(
+                "sudoku_difficulty", default=p.sudoku_difficulty or "follow"
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=["follow", *[d.value for d in Difficulty]],
+                    translation_key="kid_sudoku",
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -515,6 +525,7 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                     CONF_PER_DAY: int(user_input[CONF_PER_DAY]),
                     CONF_PAPER_MM_DAY: int(user_input[CONF_PAPER_MM_DAY]),
                     CONF_ADMINS_SKIP: bool(user_input[CONF_ADMINS_SKIP]),
+                    CONF_ANSWER_WAIT: int(user_input[CONF_ANSWER_WAIT]),
                 }
             )
         current = {**LIMIT_DEFAULTS, **self.config_entry.options}
@@ -544,6 +555,7 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                 vol.Required(
                     CONF_ADMINS_SKIP, default=current[CONF_ADMINS_SKIP]
                 ): BooleanSelector(),
+                **number(CONF_ANSWER_WAIT, 0, 240, 1, "min"),
             }
         )
         return self.async_show_form(step_id="kid_limits", data_schema=schema)
@@ -577,6 +589,11 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
                 ""
                 if data.get("maze_difficulty", "follow") == "follow"
                 else data["maze_difficulty"]
+            ),
+            sudoku_difficulty=(
+                ""
+                if data.get("sudoku_difficulty", "follow") == "follow"
+                else data["sudoku_difficulty"]
             ),
             ha_user=_user_from(data),
             interests=(data.get("interests") or "").strip(),
