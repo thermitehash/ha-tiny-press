@@ -1751,3 +1751,303 @@ def feed_parts(
     canvas.footer(*footer.fields())
     parts.append((canvas, None))
     return parts
+
+
+# ---- recipes ----------------------------------------------------------------
+
+# Fractions the bundled fonts lack: drawn as small stacked digits instead.
+DRAWN_FRACTIONS = {
+    "⅓": ("1", "3"),
+    "⅔": ("2", "3"),
+    "⅛": ("1", "8"),
+    "⅜": ("3", "8"),
+    "⅝": ("5", "8"),
+    "⅞": ("7", "8"),
+}
+RECIPE_INDENT = 40  # room for the checkbox or step number
+
+
+def _frac_face(face: Any) -> Any:
+    return font("sans", max(10, int(face.size * 0.6)), True)
+
+
+def rich_length(text: str, face: Any) -> float:
+    """Width of ``text``, counting the fractions this module draws itself."""
+    width = 0.0
+    run = ""
+    small = None
+    for char in text:
+        if char in DRAWN_FRACTIONS:
+            width += face.getlength(run)
+            run = ""
+            small = small or _frac_face(face)
+            num, den = DRAWN_FRACTIONS[char]
+            width += (
+                small.getlength(num) + face.getlength("⁄") * 0.6 + small.getlength(den)
+            )
+        else:
+            run += char
+    return width + face.getlength(run)
+
+
+def rich_draw(draw: Any, x: float, y: float, text: str, face: Any) -> None:
+    """Draw text, building ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ from small digits and a slash."""
+    run = ""
+    ascent = face.getmetrics()[0]
+    for char in text + "\0":
+        if char not in DRAWN_FRACTIONS and char != "\0":
+            run += char
+            continue
+        if run:
+            draw.text((x, y), run, font=face, fill=0)
+            x += face.getlength(run)
+            run = ""
+        if char == "\0":
+            break
+        small = _frac_face(face)
+        num, den = DRAWN_FRACTIONS[char]
+        small_ascent = small.getmetrics()[0]
+        draw.text((x, y + ascent * 0.08), num, font=small, fill=0)
+        x += small.getlength(num)
+        slash_w = face.getlength("⁄")
+        draw.text((x - slash_w * 0.2, y), "⁄", font=face, fill=0)
+        x += slash_w * 0.6
+        draw.text((x, y + ascent - small_ascent * 0.95), den, font=small, fill=0)
+        x += small.getlength(den)
+
+
+def rich_wrap(text: str, face: Any, width: int) -> list[str]:
+    """Word wrap by drawn width; hard-breaks words that don't fit."""
+    lines: list[str] = []
+    for para in text.splitlines() or [""]:
+        line = ""
+        for word in para.split(" "):
+            candidate = f"{line} {word}" if line else word
+            if rich_length(candidate, face) <= width:
+                line = candidate
+                continue
+            if line:
+                lines.append(line)
+            rest = word
+            while rest and rich_length(rest, face) > width:
+                cut = len(rest)
+                while cut > 1 and rich_length(rest[:cut], face) > width:
+                    cut -= 1
+                lines.append(rest[:cut])
+                rest = rest[cut:]
+            line = rest
+        lines.append(line)
+    return lines
+
+
+def rich_block(
+    width: int,
+    text: str,
+    *,
+    px: int = 24,
+    bold: bool = False,
+    indent: int = 0,
+    align: str = "left",
+    line_gap: float = 0.25,
+) -> Image.Image:
+    """Return wrapped text as an image (full page width), indented from the left."""
+    face = font("sans", px, bold)
+    ascent, descent = face.getmetrics()
+    line_h = ascent + descent + int(px * line_gap)
+    room = width - 2 * MARGIN - indent
+    lines = rich_wrap(text, face, room)
+    img = Image.new("L", (width, max(1, line_h * len(lines))), 255)
+    draw = ImageDraw.Draw(img)
+    for i, line in enumerate(lines):
+        x = MARGIN + indent
+        if align == "center":
+            x = MARGIN + indent + (room - rich_length(line, face)) / 2
+        rich_draw(draw, x, i * line_h, line, face)
+    return img
+
+
+def _checkbox_line(width: int, amount: str, name: str, px: int = 24) -> Image.Image:
+    """☐ amount name, wrapped under the text (the box is drawn, not a glyph)."""
+    bold = font("sans", px, True)
+    face = font("sans", px, False)
+    ascent, descent = face.getmetrics()
+    line_h = ascent + descent + int(px * 0.2)
+    room = width - 2 * MARGIN - RECIPE_INDENT
+    lead_w = rich_length(f"{amount} ", bold) if amount else 0.0
+    # The first line leaves room for the bold amount; later lines use it all.
+    lines: list[str] = []
+    line = ""
+
+    def limit() -> float:
+        return room - (lead_w if not lines else 0)
+
+    for word in name.split():
+        candidate = f"{line} {word}" if line else word
+        if rich_length(candidate, face) <= limit():
+            line = candidate
+            continue
+        if line:
+            lines.append(line)
+        line = word
+        while len(line) > 1 and rich_length(line, face) > limit():
+            cut = len(line) - 1
+            while cut > 1 and rich_length(line[:cut], face) > limit():
+                cut -= 1
+            lines.append(line[:cut])
+            line = line[cut:]
+    lines.append(line)
+    img = Image.new("L", (width, line_h * len(lines) + 2), 255)
+    draw = ImageDraw.Draw(img)
+    box = int(px * 0.72)
+    x0 = MARGIN + 4
+    top = max(0, (ascent - box) // 2 + 2)
+    draw.rectangle((x0, top, x0 + box, top + box), outline=0, width=2)
+    x = MARGIN + RECIPE_INDENT
+    if amount:
+        rich_draw(draw, x, 0, amount, bold)
+    for i, text in enumerate(lines):
+        rich_draw(draw, x + (lead_w if i == 0 else 0), i * line_h, text, face)
+    return img
+
+
+def _step_number(
+    width: int, number: int, title: str, px: int = 26, bold: bool = True
+) -> Image.Image:
+    """Return the step number in a circle, with the step's name beside it."""
+    face = font("sans", px, bold)
+    ascent, descent = face.getmetrics()
+    line_h = ascent + descent + int(px * 0.2)
+    room = width - 2 * MARGIN - RECIPE_INDENT
+    lines = rich_wrap(title, face, room) if title else [""]
+    height = max(34, line_h * len(lines))
+    img = Image.new("L", (width, height + 2), 255)
+    draw = ImageDraw.Draw(img)
+    num_face = font("sans", 20 if number < 10 else 16, True)
+    draw.ellipse((MARGIN + 1, 1, MARGIN + 31, 31), outline=0, width=2)
+    draw.text((MARGIN + 16, 16), str(number), font=num_face, fill=0, anchor="mm")
+    for i, line in enumerate(lines):
+        rich_draw(draw, MARGIN + RECIPE_INDENT, i * line_h + 2, line, face)
+    return img
+
+
+@dataclass(frozen=True, slots=True)
+class RecipeLine:
+    """One ingredient line, ready to print."""
+
+    amount: str
+    name: str
+    note: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class RecipeStepView:
+    """One step, ready to print."""
+
+    title: str
+    text: str
+    ingredients: tuple[str, ...] = ()
+    minutes: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class RecipeView:
+    """Everything a recipe print shows, already scaled and formatted."""
+
+    title: str
+    meta: str
+    groups: tuple[tuple[str, tuple[RecipeLine, ...]], ...]
+    steps: tuple[RecipeStepView, ...] = ()
+    qr: str | None = None
+    note: str = ""  # e.g. "Scaled from 2 servings"
+    heading: str = ""  # e.g. "Dinner · Tue 6:00 PM" from the meal plan
+
+
+def recipe_page(width: int, view: RecipeView, footer: Footer) -> Canvas:
+    """Return a recipe: ingredients as a checklist by section, numbered steps, a QR."""
+    canvas = Canvas(width)
+    if view.heading:
+        canvas.drawing(rich_block(width, view.heading, px=20, align="center"))
+        canvas.space(4)
+    canvas.drawing(
+        rich_block(width, view.title, px=40, bold=True, align="center", line_gap=0.1)
+    )
+    canvas.space(4)
+    if view.meta:
+        canvas.drawing(rich_block(width, view.meta, px=22, align="center"))
+    if view.note:
+        canvas.drawing(rich_block(width, view.note, px=18, align="center"))
+    canvas.rule()
+    canvas.drawing(rich_block(width, "Ingredients", px=30, bold=True))
+    canvas.space(4)
+    if not view.groups:
+        canvas.drawing(rich_block(width, "No ingredients listed.", px=22))
+    for i, (title, lines) in enumerate(view.groups):
+        if title:
+            if i:
+                canvas.space(8)
+            canvas.drawing(rich_block(width, title, px=24, bold=True))
+            canvas.space(2)
+        for line in lines:
+            canvas.drawing(_checkbox_line(width, line.amount, line.name))
+            if line.note:
+                canvas.drawing(
+                    rich_block(width, line.note, px=19, indent=RECIPE_INDENT)
+                )
+            canvas.space(3)
+    if view.steps:
+        canvas.space(6)
+        canvas.rule()
+        canvas.drawing(rich_block(width, "Steps", px=30, bold=True))
+        canvas.space(6)
+        for number, step in enumerate(view.steps, start=1):
+            title = step.title
+            if step.minutes:
+                title = f"{title} ({step.minutes})" if title else f"({step.minutes})"
+            if not title and step.text:
+                # No name: the instruction starts beside the number.
+                canvas.drawing(_step_number(width, number, step.text, 24, False))
+            else:
+                canvas.drawing(_step_number(width, number, title))
+            if step.text and title:
+                canvas.space(2)
+                canvas.drawing(
+                    rich_block(
+                        width, step.text, px=24, indent=RECIPE_INDENT, line_gap=0.3
+                    )
+                )
+            for used in step.ingredients:
+                canvas.drawing(
+                    rich_block(width, f"• {used}", px=19, indent=RECIPE_INDENT + 8)
+                )
+            canvas.space(12)
+    if view.qr:
+        canvas.rule(dashed=True)
+        side = min(220, width // 2)
+        code = qr_image(view.qr, side)
+        if code is not None:
+            img = Image.new("L", (width, code.height), 255)
+            img.paste(code, ((width - code.width) // 2, 0))
+            canvas.drawing(img)
+            canvas.text("Open in Tandoor", px=18, align="center")
+    canvas.space(6)
+    canvas.footer(*footer.fields())
+    return canvas
+
+
+def meal_note_page(
+    width: int, title: str, heading: str, note: str, footer: Footer
+) -> Canvas:
+    """Return a short card for a meal plan entry without a recipe."""
+    canvas = Canvas(width)
+    if heading:
+        canvas.drawing(rich_block(width, heading, px=20, align="center"))
+        canvas.space(4)
+    canvas.drawing(
+        rich_block(width, title, px=36, bold=True, align="center", line_gap=0.1)
+    )
+    if note:
+        canvas.rule()
+        canvas.drawing(rich_block(width, note, px=24, line_gap=0.3))
+    canvas.space(10)
+    canvas.footer(*footer.fields())
+    return canvas

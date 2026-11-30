@@ -237,6 +237,39 @@ async def test_llm_tools(
         )
     ).data
     assert note["printed"] is True
+    # No Tandoor set up: no recipe tool.
+    assert "tiny_press__print_recipe" not in tools
+
+
+async def test_llm_recipe_tool(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    printer: FakePrinter,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    from .test_recipes import OPTIONS, _mock_tandoor
+
+    _mock_tandoor(aioclient_mock)
+    await _setup(hass, config_entry, **OPTIONS)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "llm", {})
+    context = llm_helper.LLMContext(
+        platform="test",
+        context=Context(),
+        language="en",
+        assistant=conversation.DOMAIN,
+        device_id=None,
+    )
+    api = await llm_helper.async_get_api(hass, llm_helper.LLM_API_ASSIST, context)
+    res = (
+        await api.async_call_tool(
+            llm_helper.ToolInput(
+                "tiny_press__print_recipe", {"recipe": "tikka masala", "servings": 6}
+            )
+        )
+    ).data
+    assert res["printed"] is True
+    assert res["speech"] == "Printing Chicken Tikka Masala for 6."
 
 
 async def test_llm_tools_need_a_loaded_printer(hass: HomeAssistant) -> None:
@@ -245,3 +278,87 @@ async def test_llm_tools_need_a_loaded_printer(hass: HomeAssistant) -> None:
     context = llm_helper.LLMContext("test", None, "en", "conversation", None)
     assert tp_llm.async_get_tools(hass, context, llm_helper.LLM_API_ASSIST) is None
     assert tp_llm.async_get_tools(hass, context, "other") is None
+
+
+async def test_voice_recipe_phrases(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    printer: FakePrinter,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    from .test_recipes import OPTIONS, _mock_tandoor
+
+    _mock_tandoor(aioclient_mock)
+    await _setup(hass, config_entry, **OPTIONS)
+    reply = await _voice(hass, type="recipe", recipe="tikka masala", servings="six")
+    assert reply["printed"] is True
+    assert reply["speech"] == "Printing Chicken Tikka Masala for 6."
+    reply = await _voice(hass, type="recipe", recipe="12")
+    assert reply["speech"] == "Printing Chicken Tikka Masala."
+    reply = await _voice(hass, type="recipe", recipe="tikka", servings="lots")
+    assert reply["printed"] is False
+    assert "How many servings" in reply["speech"]
+    assert (await _voice(hass, type="recipe"))["speech"] == (
+        "Which recipe should I print?"
+    )
+
+    folder = Path(hass.config.path("blueprints/automation/tiny_press"))
+    await hass.async_add_executor_job(lambda: folder.mkdir(parents=True, exist_ok=True))
+    await hass.async_add_executor_job(shutil.copy, BLUEPRINT, folder)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "id": "tiny_press_voice",
+                "use_blueprint": {
+                    "path": "tiny_press/voice_phrases.yaml",
+                    "input": {
+                        "printer": config_entry.entry_id,
+                        "turned_on": ["maze", "joke", "recipe"],
+                    },
+                },
+            }
+        },
+    )
+    await hass.async_block_till_done()
+
+    async def say(text: str) -> str:
+        result = await conversation.async_converse(
+            hass, text, None, Context(), language="en"
+        )
+        return result.response.speech["plain"]["speech"]
+
+    store = config_entry.runtime_data.store
+    assert await say("print the chicken tikka masala recipe") == (
+        "Printing Chicken Tikka Masala."
+    )
+    assert await say("print the tikka masala recipe for 4") == (
+        "Printing Chicken Tikka Masala for 4."
+    )
+    assert await say("print chicken tikka for 8 people") == (
+        "Printing Chicken Tikka Masala for 8."
+    )
+    assert await say("print chicken tikka masala for 6") == (
+        "Printing Chicken Tikka Masala for 6."
+    )
+    assert store.data["last_print"]["type"] == "recipe"
+    # Other phrases still win over the catch-all recipe phrase.
+    assert await say("print a maze for Rosie") == "Printing a maze for Rosie."
+    assert store.data["last_print"]["type"] == "maze"
+    assert "..." in await say("tell me a joke")
+
+
+def test_servings_in() -> None:
+    from custom_components.tiny_press.voice import servings_in
+
+    assert servings_in("6") == 6
+    assert servings_in("six") == 6
+    assert servings_in("4 people") == 4
+    assert servings_in("a dozen") == 12
+    assert servings_in(3) == 3
+    assert servings_in("Rosie") is None
+    assert servings_in("") is None
+    assert servings_in("0") is None

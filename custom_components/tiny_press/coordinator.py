@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import io
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
@@ -47,7 +47,12 @@ from .render.canvas import Canvas
 from .repairs import async_clear_offline_issue, async_raise_offline_issue
 from .store import TinyPressStore
 
+if TYPE_CHECKING:
+    from .meal_plan import MealPlanWatcher
+
 _LOGGER = logging.getLogger(__name__)
+
+FULL_LENGTH_MM = 5000  # safety stop for prints that otherwise print in full
 
 type TinyPressConfigEntry = ConfigEntry[TinyPressCoordinator]
 
@@ -93,6 +98,9 @@ class PrintJob:
     # Optional: the page as sections, each followed by native ESC/POS (a QR
     # code per feed item). Used instead of ``build`` when set.
     sections: Callable[[int], list[Section]] | None = None
+    # Print in full, up to FULL_LENGTH_MM, instead of trimming at the
+    # Longest print setting (recipes: a cut-off recipe is no use).
+    full_length: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,6 +181,8 @@ class TinyPressCoordinator(DataUpdateCoordinator[PrinterState]):
         # AI crossword clues per (kid, word): written ahead when a spelling list
         # changes, so a print doesn't wait, and a preview and its print match.
         self.spelling_clues: dict[tuple[str, str], str] = {}
+        # Tandoor's meal plan (set up in __init__ when Tandoor is configured).
+        self.meal_plan: MealPlanWatcher | None = None
         self.queue = PrintQueue(
             PrinterTransport(entry.data[CONF_HOST], entry.data[CONF_PORT])
         )
@@ -257,13 +267,20 @@ class TinyPressCoordinator(DataUpdateCoordinator[PrinterState]):
             self.store.get_setting(SETTING_ADULT_PROFILE),
         )
 
+    def _max_dots(self, job: PrintJob) -> int:
+        """Return the longest this job may print, in dots."""
+        length = self.max_length_mm
+        if job.full_length:
+            length = max(length, FULL_LENGTH_MM)
+        return max(1, length - FEED_MM) * DOTS_PER_MM
+
     async def async_preview(
         self, job: PrintJob | Callable[[], PrintJob]
     ) -> dict[str, Any]:
         """Render a job to a PNG (as a data URI) without printing it."""
         if not isinstance(job, PrintJob):
             job = await self.hass.async_add_executor_job(job)
-        max_dots = max(1, self.max_length_mm - FEED_MM) * DOTS_PER_MM
+        max_dots = self._max_dots(job)
         width = self.width
 
         def render() -> tuple[str, float, bool]:
@@ -303,7 +320,7 @@ class TinyPressCoordinator(DataUpdateCoordinator[PrinterState]):
         """
         if not isinstance(job, PrintJob):
             job = await self.hass.async_add_executor_job(job)
-        max_dots = max(1, self.max_length_mm - FEED_MM) * DOTS_PER_MM
+        max_dots = self._max_dots(job)
         width = self.width
 
         def render() -> tuple[bytes, int, float, bool]:

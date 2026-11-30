@@ -4,14 +4,14 @@
 
 # Tiny Press
 
-A Home Assistant integration that turns an Epson receipt printer into a household fun-printer. It prints mazes, word searches, math strips, jokes, fun facts, puzzles, bedtime stories, a morning slip, weather, sensor history, notes and pictures. Everything is printed on demand, from buttons, the dashboard card, actions or Assist voice phrases. The one exception is feed auto-print, which you switch on per feed.
+A Home Assistant integration that turns an Epson receipt printer into a household fun-printer. It prints mazes, word searches, math strips, jokes, fun facts, puzzles, bedtime stories, a morning slip, weather, sensor history, notes and pictures. It also prints recipes from [Tandoor Recipes](#tandoor-recipes), scaled to the servings you want. Everything is printed on demand, from buttons, the dashboard card, actions or Assist voice phrases. The exceptions are feed auto-print and meal plan auto-print, which are off until you switch them on.
 
 - **Printer:** Epson TM-m30III (other ESC/POS printers that answer `DLE EOT` on port 9100 should work)
 - **Paper:** 80 mm (576 dots, the default) or 58 mm (420 dots)
 - **Home Assistant:** 2026.11.0 or newer
-- **Nothing prints on a schedule.** Tiny Press ships no schedules or time-based automations. The only automatic printing is feed auto-print, which is off until you switch it on for a feed.
+- **Nothing prints on a schedule unless you ask.** Tiny Press ships no time-based automations. The only automatic printing is feed auto-print (per feed) and Tandoor meal plan auto-print, both off until you switch them on.
 
-> **Status: v0.15.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, and holidays and themes. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
+> **Status: v0.16.0.** Kid prints (maze, word search, math, kid sudoku, spelling practice, word searches and crosswords, jokes, facts, kid pack), adult puzzles, bedtime stories, the morning slip, weather, sensor history, a dashboard card with kid mode, and kid-mode limits, Assist voice phrases, AI-agent print tools, feed prints, a live quote of the day, holidays and themes, and recipe prints and meal plan auto-print from Tandoor. See [docs/releases](docs/releases) for each version and the [roadmap](docs/roadmap.md) for what's next.
 
 <!-- Screenshot placeholders -->
 <!-- ![Device page](docs/images/device.png) -->
@@ -64,6 +64,37 @@ Configure → **Add a feed**: a name (used on the print and by voice), the feed'
 - **QR code on auto slips:** optional.
 - **Printer off:** if a slip can't print, it waits for the next check (up to 3).
 - **Limits:** auto slips never count toward kid-mode limits.
+
+### Tandoor recipes
+
+Print recipes from [Tandoor Recipes](https://tandoor.dev) (tested with Tandoor 2.7.8, including the Tandoor app for Home Assistant).
+
+1. In Tandoor, open **Settings → API** and create a token with the **read** scope. Tiny Press only reads from Tandoor.
+2. In Tiny Press, **Configure → Tandoor recipes**:
+   - **Tandoor address:** how Home Assistant reaches Tandoor. For the Tandoor app on the same Home Assistant: `http://db21ed7f-tandoor-recipes`.
+   - **API token:** checked with one read-only call. It's stored with Tiny Press's settings (so it survives updates), never logged and left out of diagnostics. Leave the field empty later to keep the saved token.
+   - **Address you open Tandoor from:** where recipe QR codes point. Default: this Home Assistant's address on port 9928 (the Tandoor app's web port).
+   - Clear the address to disconnect Tandoor.
+
+**Recipe prints** (`tiny_press.print_recipe`, the card's Recipe tile, voice):
+- Title, then servings · prep · cook time.
+- **Ingredients** as ☐ checklist lines (amount, unit, food; notes in small text), grouped by the recipe's sections.
+- Numbered **Steps** (optional), each listing its own ingredients when the recipe spreads them over several steps.
+- A QR code that opens the recipe in Tandoor (optional), and the usual footer with the print code.
+- **Scaling:** ask for a number of servings and the amounts are scaled from the recipe's own servings, rounded the way a cook writes them (1½ cups, ⅓ tsp, 750 g).
+- **Long recipes print in full.** They aren't trimmed at Longest single print (a 5 m safety stop remains).
+- Recipe prints never count toward kid-mode limits.
+
+**Meal plan printing (off by default):** Configure → **Meal plan printing** prints each recipe on Tandoor's meal plan ahead of the meal.
+- **Meal time:** the meal type's time in Tandoor. For meal types without one, set a fallback time here (Breakfast 07:00, Lunch 12:00 and Dinner 18:00 are suggested).
+- **Print this long before the meal:** 2 hours by default. Servings come from the meal plan entry.
+- **Meal types to print:** none ticked means all.
+- **Quiet hours:** 10 PM–6 AM by default. A print due inside them waits until they end if that's still before the meal; otherwise it's skipped and you're notified.
+- **Once per entry:** each entry prints once, even across restarts. Move it in Tandoor and it's rescheduled; delete it and it's cancelled.
+- **Notes:** an entry without a recipe prints a short card with its title and note.
+- **Printer off or out of paper:** Tiny Press retries every 5 minutes for up to 30, then notifies "Couldn't print Lasagna for Dinner." It never prints at or after the meal time.
+- **Notify:** the notify actions or entities to tell about skipped or failed prints; with none, a Home Assistant notification.
+- The meal plan (next 7 days) is read when Home Assistant starts and every 15 minutes, for the calendar and the sensor below, whether or not auto-print is on.
 
 ### Holidays and themes
 
@@ -182,6 +213,9 @@ Every math strip ends with a harder ★ bonus problem. Kid sudoku (numbers) foll
 | `select.tiny_press_maze_difficulty` | Easy, medium or hard |
 | `select.tiny_press_story_length` | Short, medium or long stories |
 | `select.tiny_press_sudoku_difficulty` | Easy, medium or hard (defaults to the adult's difficulty) |
+| `calendar.tiny_press_tandoor_meal_plan` | With Tandoor set up: Tandoor's meal plan, an event at each meal's time with the recipe, meal type and servings |
+| `sensor.tiny_press_next_recipe_print` | With Tandoor set up: when the next meal plan auto-print is due (unknown while auto-print is off). Attributes: `recipe`, `meal_type`, `meal_time`, `servings`, and `next_meal` (the next planned meal, auto-print or not) |
+| `button.tiny_press_print_next_meal` | With Tandoor set up: prints the next planned meal now (auto-print then won't print it again) |
 
 If the printer is unreachable for more than 24 hours, a **Repairs** issue appears. It clears itself once the printer answers again.
 
@@ -279,7 +313,26 @@ Numeric sensors print as a line graph with a summary (now, min, max, average, ch
 
 ### `tiny_press.preview`
 
-Draws a print without printing it. Returns `image` (a PNG data URI), `seed` and the usual fields. Call `tiny_press.print` with the same `seed` to print exactly what you saw.
+Draws a print without printing it. Returns `image` (a PNG data URI), `seed` and the usual fields. Call `tiny_press.print` with the same `seed` to print exactly what you saw. For a recipe: `type: recipe`, `recipe` and optionally `servings`, `include_steps` and `qr`.
+
+### `tiny_press.print_recipe`
+
+Prints a recipe from Tandoor (see [Tandoor recipes](#tandoor-recipes)). Never counts toward kid-mode limits.
+
+```yaml
+action: tiny_press.print_recipe
+data:
+  recipe: Chicken tikka masala   # Tandoor recipe ID, or a name (best match prints)
+  servings: 6                    # optional: scale from the recipe's servings
+  include_steps: true            # optional, default true
+  qr: true                       # optional, default true: QR code to the recipe in Tandoor
+```
+
+The response adds `recipe`, `recipe_id`, `servings`, `recipe_servings` and `url`; a name search also returns `matched` (the recipe that printed) and `query`. Other integrations can call it with a recipe ID.
+
+### `tiny_press.search_recipes`
+
+Searches Tandoor's recipes by name: `query: chicken` returns `recipes` with each one's `id`, `name` and `servings` (up to `limit`, default 10).
 
 ### `tiny_press.print_answers`
 
@@ -346,7 +399,7 @@ type: custom:tiny-press-card
 title: Rosie's printer
 kid_mode: true          # hold-to-print, no settings, shows limits; answers only via Check answers
 show_preview: false     # true: see the print first, then Shuffle or Print
-buttons: [maze, word_search, math, kid_sudoku, spelling, joke, kid_pack, story, next_chapter, sudoku, crossword, cryptogram, puzzle_pack, morning_slip, weather]
+buttons: [maze, word_search, math, kid_sudoku, spelling, joke, kid_pack, story, next_chapter, sudoku, crossword, cryptogram, puzzle_pack, morning_slip, weather, recipe]
 # ignore_limits: true   # for a parents' dashboard
 history:                # optional one-tap history buttons (hidden in kid mode)
   - {name: Freezer, entity: sensor.freezer_temperature, hours: 24}
@@ -367,6 +420,7 @@ feeds:                  # optional feed buttons (hidden in kid mode)
 - **Header:** shows whose card it is: the logged-in person, the admin's Print as pick, or the active kid.
 - **Prints left today:** the chip turns yellow with bold black text for the last three prints, and red with bold white text for the last one.
 - **Morning slip:** greyed out as "Printed today" on every card once it has printed that day. Actions and automations can still print it.
+- **Recipe:** with Tandoor set up, the Recipe tile opens a search box (Tandoor's search), a servings field (filled in with the recipe's own) and Print, or Preview with `show_preview`. It also shows the next planned meal with **Print now**. Never shown in kid mode.
 
 <!-- ![Dashboard card](docs/images/card.png) -->
 
@@ -421,14 +475,16 @@ Two ways to print by voice. Use either or both.
 - **Problems are spoken, not silent:** an offline printer, a missing weather entity or an empty spelling list each get a spoken answer.
 - **Names:** "for Rosie" picks that kid profile. A name Tiny Press doesn't know uses the active profile.
 - **Your own phrases:** every group's phrases are editable in the automation (Kid print phrases, Adult print phrases). `[word]` is optional, `(a|b)` means either, and `{name}`, `{topic}` and `{text}` capture what's said there. Phrases ship in English; type your own in any language Assist supports.
+- **Recipes:** "print the lasagna recipe", "print the lasagna recipe for 6", "print lasagna for 4 people". The best match in Tandoor prints and the reply names it. Without the word "recipe", only a number (1–12, a couple, a dozen) may follow "for", so "print a maze for Rosie" stays a maze. Recipes never count toward kid-mode limits.
 - **AI agents:** sentence phrases only run when Home Assistant's built-in conversation agent handles the sentence. If your Assist pipeline uses Claude, OpenAI or another AI as its agent, turn on **"Prefer handling commands locally"** in the pipeline, or rely on the tools below.
 
 ### AI agents (Claude, OpenAI, …)
 
-When an Assist pipeline's agent has **Assist** control turned on (Settings → Voice assistants → your assistant → the agent's options), Tiny Press gives it two tools:
+When an Assist pipeline's agent has **Assist** control turned on (Settings → Voice assistants → your assistant → the agent's options), Tiny Press gives it these tools:
 
 - **Print on Tiny Press** (`tiny_press__print`): any kid print, joke, fact, story (optionally about a topic), next chapter, adult puzzle, morning slip, weather or a feed's headlines, for a named profile, difficulty or feed.
 - **Print a note on Tiny Press** (`tiny_press__print_note`): a dictated note.
+- **Print a recipe on Tiny Press** (`tiny_press__print_recipe`, with Tandoor set up): a recipe by name, scaled to the servings asked for.
 
 So "print my daughter a dinosaur story" or "can you print a hard crossword?" just works, with no "Prefer handling commands locally" needed. The same kid-mode limits and length caps apply, and the agent is told what to say back.
 
@@ -439,7 +495,7 @@ The action behind both. It prints and always returns `printed` and `speech`, eve
 ```yaml
 action: tiny_press.voice_print
 data:
-  type: maze            # any kid or adult print, story, next_chapter, morning_slip, weather, note
+  type: maze            # any kid or adult print, story, next_chapter, morning_slip, weather, note, recipe
   profile: Rosie        # optional, as spoken
   sentence: print a hard maze   # optional: a difficulty word in it is used
 response_variable: result
@@ -486,6 +542,10 @@ Bundled content comes from sources that allow redistribution:
 - Feed prints show each feed's own content and name.
 
 See [`data/LICENSE.md`](custom_components/tiny_press/data/LICENSE.md) for every source.
+
+## Privacy
+
+Tiny Press sends nothing to us, and connects only to services you set up (your Tandoor, feeds, Wikiquote, TMDB, your AI task). See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

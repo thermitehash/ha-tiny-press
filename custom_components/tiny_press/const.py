@@ -53,6 +53,27 @@ CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
 CONF_QUIET_MODE: Final = "quiet_mode"
 CONF_AI_JOKES: Final = "ai_jokes"  # off: bundled, human-written jokes and facts
+# Tandoor Recipes (Configure -> Tandoor recipes). The token is kept in the
+# entry's options, so it survives updates; it's never logged and is redacted
+# in diagnostics.
+CONF_TANDOOR_URL: Final = "tandoor_url"
+CONF_TANDOOR_TOKEN: Final = "tandoor_token"
+CONF_TANDOOR_OPEN_URL: Final = "tandoor_open_url"  # where QR codes point
+DEFAULT_TANDOOR_URL: Final = "http://db21ed7f-tandoor-recipes"
+TANDOOR_WEB_PORT: Final = 9928  # the Tandoor app's web UI port on the HA host
+# Meal plan auto-print (Configure -> Meal plan printing).
+CONF_MEAL_AUTO: Final = "meal_auto_print"
+CONF_MEAL_LEAD_H: Final = "meal_lead_hours"
+CONF_MEAL_TYPES: Final = "meal_types"  # Tandoor meal type IDs; empty: all
+CONF_MEAL_FALLBACK: Final = "meal_fallback_times"  # {meal type name: "HH:MM"}
+CONF_MEAL_QUIET_START: Final = "meal_quiet_start"
+CONF_MEAL_QUIET_END: Final = "meal_quiet_end"
+CONF_MEAL_STEPS: Final = "meal_include_steps"
+CONF_MEAL_QR: Final = "meal_qr"
+CONF_NOTIFY: Final = "notify_targets"  # notify actions, e.g. "mobile_app_phone"
+DEFAULT_MEAL_LEAD_H: Final = 2.0
+DEFAULT_MEAL_QUIET_START: Final = "22:00"
+DEFAULT_MEAL_QUIET_END: Final = "06:00"
 
 DEFAULT_PORT: Final = 9100
 DEFAULT_MAX_LENGTH_MM: Final = 600
@@ -113,6 +134,8 @@ class PrintType(StrEnum):
     SPELLING_SEARCH = "spelling_search"
     SPELLING_CROSSWORD = "spelling_crossword"
     SPELLING_PACK = "spelling_pack"
+    RECIPE = "recipe"
+    MEAL_NOTE = "meal_note"
     TEST_PAGE = "test_page"
 
 

@@ -94,6 +94,12 @@ from .generators.story import pick_offline
 from .generators.weather import WeatherReport, build_report
 from .limits import CONF_ANSWER_WAIT, DEFAULTS as LIMIT_DEFAULTS, KID_TYPES
 from .profiles import ADULT, KID, Profile, load_profiles
+from .recipes import (
+    MAX_SERVINGS,
+    async_preview_recipe,
+    async_print_recipe,
+    async_search,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -138,6 +144,30 @@ _DIFFICULTY_WORDS: dict[Difficulty, tuple[str, ...]] = {
 
 ENTRY_FIELD = {vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}
 
+ATTR_RECIPE = "recipe"
+ATTR_SERVINGS = "servings"
+ATTR_INCLUDE_STEPS = "include_steps"
+ATTR_QR = "qr"
+
+
+def recipe_value(value: Any) -> int | str:
+    """Return a recipe ID (number) or a name to search for."""
+    if isinstance(value, bool):
+        raise vol.Invalid("expected a recipe ID or name")
+    if isinstance(value, int):
+        return value
+    text = " ".join(str(value or "").split())
+    if not text or len(text) > 200:
+        raise vol.Invalid("expected a recipe ID or name")
+    return text
+
+
+SERVINGS_FIELD = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=MAX_SERVINGS))
+RECIPE_OPTIONS = {
+    vol.Optional(ATTR_SERVINGS): SERVINGS_FIELD,
+    vol.Optional(ATTR_INCLUDE_STEPS, default=True): cv.boolean,
+    vol.Optional(ATTR_QR, default=True): cv.boolean,
+}
 PRINT_SCHEMA = vol.Schema(
     {
         **ENTRY_FIELD,
@@ -146,6 +176,8 @@ PRINT_SCHEMA = vol.Schema(
         vol.Optional(ATTR_DIFFICULTY): cv.string,
         vol.Optional(ATTR_SEED): vol.All(vol.Coerce(int), vol.Range(min=0)),
         vol.Optional(ATTR_IGNORE_LIMITS, default=False): cv.boolean,
+        vol.Optional(ATTR_RECIPE): recipe_value,
+        **RECIPE_OPTIONS,
     }
 )
 PREVIEW_SCHEMA = vol.Schema(
@@ -155,6 +187,20 @@ PREVIEW_SCHEMA = vol.Schema(
         vol.Optional(ATTR_PROFILE): cv.string,
         vol.Optional(ATTR_DIFFICULTY): cv.string,
         vol.Optional(ATTR_SEED): vol.All(vol.Coerce(int), vol.Range(min=0)),
+        vol.Optional(ATTR_RECIPE): recipe_value,
+        **RECIPE_OPTIONS,
+    }
+)
+PRINT_RECIPE_SCHEMA = vol.Schema(
+    {**ENTRY_FIELD, vol.Required(ATTR_RECIPE): recipe_value, **RECIPE_OPTIONS}
+)
+SEARCH_RECIPES_SCHEMA = vol.Schema(
+    {
+        **ENTRY_FIELD,
+        vol.Optional("query", default=""): vol.All(cv.string, vol.Length(max=100)),
+        vol.Optional("limit", default=10): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=25)
+        ),
     }
 )
 PRINT_STORY_SCHEMA = vol.Schema(
@@ -502,6 +548,10 @@ async def async_build_job(
         case PrintType.HISTORY:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="history_print_type"
+            )
+        case PrintType.RECIPE | PrintType.MEAL_NOTE:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="recipe_required"
             )
         case _:
             paper, info = test_page_info(coordinator)
@@ -1433,8 +1483,19 @@ def async_setup_services(hass: HomeAssistant) -> None:
             coordinator.limiter.admins_skip and await _is_admin(hass, call)
         )
 
+    def _recipe_options(call: ServiceCall) -> dict[str, Any]:
+        return {
+            "servings": call.data.get(ATTR_SERVINGS),
+            "include_steps": call.data.get(ATTR_INCLUDE_STEPS, True),
+            "qr": call.data.get(ATTR_QR, True),
+        }
+
     async def handle_print(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(hass, call)
+        if call.data[ATTR_TYPE] == PrintType.RECIPE and ATTR_RECIPE in call.data:
+            return await async_print_recipe(
+                hass, coordinator, call.data[ATTR_RECIPE], **_recipe_options(call)
+            )
         profile, ignore = await _rules(call, coordinator)
         return await async_print_type(
             hass,
@@ -1448,6 +1509,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def handle_preview(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(hass, call)
+        if call.data[ATTR_TYPE] == PrintType.RECIPE and ATTR_RECIPE in call.data:
+            # Recipes never count toward kid-mode limits, previews even less.
+            return await async_preview_recipe(
+                hass, coordinator, call.data[ATTR_RECIPE], **_recipe_options(call)
+            )
         profile, _ignore = await caller_rules(hass, call, coordinator)
         return await async_preview_type(
             hass,
@@ -1577,6 +1643,23 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return await coordinator.async_print(job)
 
+    async def handle_print_recipe(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call)
+        return await async_print_recipe(
+            hass, coordinator, call.data[ATTR_RECIPE], **_recipe_options(call)
+        )
+
+    async def handle_search_recipes(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call)
+        hits = await async_search(
+            hass, coordinator, call.data["query"], call.data["limit"]
+        )
+        return {
+            "recipes": [
+                {"id": h.id, "name": h.name, "servings": h.servings} for h in hits
+            ]
+        }
+
     async def handle_check_answers(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(hass, call)
         linked = linked_profile(coordinator, call.context.user_id)
@@ -1599,6 +1682,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        "search_recipes",
+        handle_search_recipes,
+        schema=SEARCH_RECIPES_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
         "check_answers",
         handle_check_answers,
         schema=CHECK_ANSWERS_SCHEMA,
@@ -1615,6 +1705,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         (SERVICE_PRINT_TEXT, handle_print_text, PRINT_TEXT_SCHEMA),
         (SERVICE_PRINT_IMAGE, handle_print_image, PRINT_IMAGE_SCHEMA),
         ("print_ascii_art", handle_print_ascii, PRINT_ASCII_SCHEMA),
+        ("print_recipe", handle_print_recipe, PRINT_RECIPE_SCHEMA),
     ):
         hass.services.async_register(
             DOMAIN,

@@ -2,10 +2,11 @@ blueprint:
   name: Tiny Press voice phrases
   description: >-
     Print from Assist by voice: "print a maze for Rosie", "tell me a joke",
-    "print a story about dinosaurs", "print a note that says feed the cat".
+    "print a story about dinosaurs", "print a note that says feed the cat",
+    "print the lasagna recipe for 6".
     Tiny Press says what it printed, or why it didn't (for example, kid-mode
     limits). Kid prints count toward kid-mode limits; notes, adult puzzles,
-    the morning slip and the weather don't.
+    the morning slip, the weather and recipes don't.
 
 
     Phrases run only when Home Assistant's built-in conversation agent
@@ -15,7 +16,7 @@ blueprint:
 
 
     In phrases, [word] is optional, (a|b) means either, and {name}, {topic}
-    and {text} capture what's said there.
+    and {text} capture what's said there ({recipe} and {servings} for recipes).
   domain: automation
   author: Tiny Press
   source_url: https://github.com/thermitehash/ha-tiny-press/blob/main/blueprints/automation/tiny_press/voice_phrases.yaml
@@ -31,7 +32,7 @@ blueprint:
     turned_on:
       name: Phrases to use
       description: Untick a group to turn its phrases off.
-      default: [maze, word_search, math, kid_pack, kid_sudoku, spelling, spelling_sheet, spelling_search, spelling_crossword, joke, fact, story, story_topic, next_chapter, sudoku, crossword, cryptogram, puzzle_pack, morning_slip, weather, feed, note]
+      default: [maze, word_search, math, kid_pack, kid_sudoku, spelling, spelling_sheet, spelling_search, spelling_crossword, joke, fact, story, story_topic, next_chapter, sudoku, crossword, cryptogram, puzzle_pack, morning_slip, weather, feed, note, recipe]
       selector:
         select:
           multiple: true
@@ -58,6 +59,7 @@ blueprint:
             - {label: Weather, value: weather}
             - {label: Feed headlines, value: feed}
             - {label: "Note (adult print, not limited)", value: note}
+            - {label: "Recipe from Tandoor (not limited)", value: recipe}
     kid_phrases:
       name: Kid print phrases
       icon: mdi:puzzle
@@ -197,6 +199,19 @@ blueprint:
           default:
             - "print a note [that says] {text}"
           selector: {text: {multiple: true}}
+        recipe_phrases:
+          name: Recipe
+          description: >-
+            Recipes come from Tandoor (Configure → Tandoor recipes). {recipe}
+            is the recipe's name (the best match in Tandoor prints, and the
+            reply says which); {servings} scales the amounts. Without the
+            word "recipe", only a number of servings (1-12, a couple, a dozen)
+            follows "for", so "print a maze for Rosie" stays a maze.
+          default:
+            - "print [the] {recipe} recipe"
+            - "print [the] {recipe} recipe for {servings}"
+            - "print {recipe} for (1|2|3|4|5|6|7|8|9|10|11|12|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a couple|a dozen) [people|servings]"
+          selector: {text: {multiple: true}}
 
 mode: queued
 max: 5
@@ -228,6 +243,7 @@ triggers:
   - {trigger: conversation, id: weather, command: !input weather_phrases, enabled: "{{ 'weather' in turned_on }}"}
   - {trigger: conversation, id: feed, command: !input feed_phrases, enabled: "{{ 'feed' in turned_on }}"}
   - {trigger: conversation, id: note, command: !input note_phrases, enabled: "{{ 'note' in turned_on }}"}
+  - {trigger: conversation, id: recipe, command: !input recipe_phrases, enabled: "{{ 'recipe' in turned_on }}"}
 
 variables:
   printer: !input printer
@@ -241,6 +257,8 @@ actions:
       topic: "{{ trigger.slots.topic | default('') }}"
       text: "{{ trigger.slots.text | default('') }}"
       feed: "{{ trigger.slots.feed | default('') }}"
+      recipe: "{{ trigger.slots.recipe | default('') }}"
+      servings: "{{ trigger.slots.servings | default('') }}"
       sentence: "{{ trigger.sentence }}"
     response_variable: result
   - set_conversation_response: "{{ result.speech }}"
