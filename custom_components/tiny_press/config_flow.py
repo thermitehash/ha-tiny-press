@@ -45,9 +45,18 @@ from .const import (
     CONF_HOLIDAY_CALENDARS,
     CONF_HOLIDAY_GROUPS,
     CONF_MAX_LENGTH_MM,
+    CONF_MEAL_AUTO,
+    CONF_MEAL_FALLBACK,
+    CONF_MEAL_LEAD_H,
+    CONF_MEAL_QR,
+    CONF_MEAL_QUIET_END,
+    CONF_MEAL_QUIET_START,
+    CONF_MEAL_STEPS,
+    CONF_MEAL_TYPES,
     CONF_MORNING_BOTTOM,
     CONF_MORNING_FEED,
     CONF_MORNING_QR,
+    CONF_NOTIFY,
     CONF_PAPER_WIDTH,
     CONF_POLL_INTERVAL,
     CONF_PRINT_TEST_PAGE,
@@ -57,13 +66,20 @@ from .const import (
     CONF_QUOTE_FEED,
     CONF_SCHOOL_DAY,
     CONF_SECULAR_DAYS,
+    CONF_TANDOOR_OPEN_URL,
+    CONF_TANDOOR_TOKEN,
+    CONF_TANDOOR_URL,
     CONF_THEME,
     CONF_TMDB_KEY,
     CONF_TODOS,
     CONF_WEATHER,
     DEFAULT_MAX_LENGTH_MM,
+    DEFAULT_MEAL_LEAD_H,
+    DEFAULT_MEAL_QUIET_END,
+    DEFAULT_MEAL_QUIET_START,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_PORT,
+    DEFAULT_TANDOOR_URL,
     DOMAIN,
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
@@ -97,6 +113,7 @@ from .limits import (
     CONF_PER_HOUR,
     DEFAULTS as LIMIT_DEFAULTS,
 )
+from .meal_plan import SETTING_CACHE, suggested_fallback
 from .printer import escpos
 from .printer.transport import PrinterConnectError, PrinterError, PrinterTransport
 from .profiles import (
@@ -109,6 +126,15 @@ from .profiles import (
     grade_number,
     load_profiles,
     slugify,
+)
+from .recipes import default_open_url, tandoor_configured
+from .tandoor import (
+    MealType,
+    TandoorAuthError,
+    TandoorClient,
+    TandoorError,
+    normalize_url,
+    valid_url,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -382,6 +408,9 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
         menu += ["holidays", "add_day"]
         if self.config_entry.options.get(CONF_CUSTOM_DAYS):
             menu.append("remove_day")
+        menu.append("tandoor")
+        if tandoor_configured(self.config_entry.options):
+            menu.append("meal_plan")
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     async def async_step_settings(
@@ -1124,3 +1153,241 @@ class TinyPressOptionsFlow(OptionsFlowWithReload):
             }
         )
         return self.async_show_form(step_id="remove_day", data_schema=schema)
+
+    async def async_step_tandoor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Connect Tandoor Recipes: its address and a read-only API token.
+
+        The token field is never filled in: leave it empty to keep the saved
+        token. Leave the address empty to disconnect Tandoor.
+        """
+        options = self.config_entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            url = normalize_url(user_input.get(CONF_TANDOOR_URL) or "")
+            token = (user_input.get(CONF_TANDOOR_TOKEN) or "").strip() or (
+                options.get(CONF_TANDOOR_TOKEN) or ""
+            )
+            open_url = normalize_url(user_input.get(CONF_TANDOOR_OPEN_URL) or "")
+            if not url:
+                return self._save(
+                    **{
+                        CONF_TANDOOR_URL: None,
+                        CONF_TANDOOR_TOKEN: None,
+                        CONF_TANDOOR_OPEN_URL: None,
+                        CONF_MEAL_AUTO: False,
+                    }
+                )
+            if not valid_url(url):
+                errors[CONF_TANDOOR_URL] = "invalid_url"
+            elif open_url and not valid_url(open_url):
+                errors[CONF_TANDOOR_OPEN_URL] = "invalid_url"
+            elif not token:
+                errors[CONF_TANDOOR_TOKEN] = "token_required"
+            else:
+                try:
+                    await TandoorClient(self.hass, url, token).async_validate()
+                except TandoorAuthError:
+                    errors[CONF_TANDOOR_TOKEN] = "invalid_auth"
+                except TandoorError as err:
+                    _LOGGER.info("Tandoor at %s didn't answer: %s", url, err)
+                    errors[CONF_TANDOOR_URL] = "tandoor_unreachable"
+                else:
+                    return self._save(
+                        **{
+                            CONF_TANDOOR_URL: url,
+                            CONF_TANDOOR_TOKEN: token,
+                            CONF_TANDOOR_OPEN_URL: open_url or None,
+                        }
+                    )
+        shown = user_input or {}
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_TANDOOR_URL,
+                    description={
+                        "suggested_value": shown.get(CONF_TANDOOR_URL)
+                        or options.get(CONF_TANDOOR_URL)
+                        or DEFAULT_TANDOOR_URL
+                    },
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+                vol.Optional(CONF_TANDOOR_TOKEN): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                ),
+                vol.Optional(
+                    CONF_TANDOOR_OPEN_URL,
+                    description={
+                        "suggested_value": shown.get(CONF_TANDOOR_OPEN_URL)
+                        or options.get(CONF_TANDOOR_OPEN_URL)
+                        or default_open_url(self.hass)
+                    },
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+            }
+        )
+        return self.async_show_form(
+            step_id="tandoor",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={
+                "saved": "A token is saved." if options.get(CONF_TANDOOR_TOKEN) else ""
+            },
+        )
+
+    async def _meal_types(self) -> list[MealType]:
+        """Read Tandoor's meal types (falls back to the last ones read)."""
+        options = self.config_entry.options
+        try:
+            return await TandoorClient(
+                self.hass, options[CONF_TANDOOR_URL], options[CONF_TANDOOR_TOKEN]
+            ).async_meal_types()
+        except TandoorError as err:
+            _LOGGER.info("Couldn't read Tandoor's meal types: %s", err)
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        cache = coordinator.store.get_setting(SETTING_CACHE) if coordinator else None
+        return [
+            MealType(int(t["id"]), t.get("name") or "", None)
+            for t in (cache or {}).get("meal_types") or []
+        ]
+
+    def _notify_options(self) -> list[SelectOptionDict]:
+        names = sorted(self.hass.services.async_services_for_domain("notify"))
+        choices = [
+            n for n in names if n not in ("send_message", "persistent_notification")
+        ]
+        entities = sorted(self.hass.states.async_entity_ids("notify"))
+        return [
+            *(SelectOptionDict(value=n, label=f"notify.{n}") for n in choices),
+            *(SelectOptionDict(value=e, label=e) for e in entities),
+        ]
+
+    async def async_step_meal_plan(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Auto-print recipes from Tandoor's meal plan."""
+        options = self.config_entry.options
+        types = await self._meal_types()
+        untimed = [t for t in types if t.time is None and t.name]
+        saved_fallback = dict(options.get(CONF_MEAL_FALLBACK) or {})
+        if user_input is not None:
+            fallback = dict(saved_fallback)
+            for meal in untimed:
+                value = user_input.get(f"{meal.name} time")
+                if value:
+                    fallback[meal.name] = str(value)[:5]
+            return self._save(
+                **{
+                    CONF_MEAL_AUTO: bool(user_input.get(CONF_MEAL_AUTO)),
+                    CONF_MEAL_LEAD_H: float(
+                        user_input.get(CONF_MEAL_LEAD_H, DEFAULT_MEAL_LEAD_H)
+                    ),
+                    CONF_MEAL_TYPES: [
+                        int(t) for t in user_input.get(CONF_MEAL_TYPES) or []
+                    ],
+                    CONF_MEAL_FALLBACK: fallback,
+                    CONF_MEAL_QUIET_START: (
+                        str(user_input[CONF_MEAL_QUIET_START])[:5]
+                        if user_input.get(CONF_MEAL_QUIET_START)
+                        else None
+                    ),
+                    CONF_MEAL_QUIET_END: (
+                        str(user_input[CONF_MEAL_QUIET_END])[:5]
+                        if user_input.get(CONF_MEAL_QUIET_END)
+                        else None
+                    ),
+                    CONF_MEAL_STEPS: bool(user_input.get(CONF_MEAL_STEPS, True)),
+                    CONF_MEAL_QR: bool(user_input.get(CONF_MEAL_QR, True)),
+                    CONF_NOTIFY: list(user_input.get(CONF_NOTIFY) or []),
+                }
+            )
+        fields: dict[Any, Any] = {
+            vol.Required(
+                CONF_MEAL_AUTO, default=bool(options.get(CONF_MEAL_AUTO, False))
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_MEAL_LEAD_H,
+                default=float(options.get(CONF_MEAL_LEAD_H, DEFAULT_MEAL_LEAD_H)),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=0.25,
+                    max=24,
+                    step=0.25,
+                    unit_of_measurement="h",
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
+        }
+        if types:
+            fields[
+                vol.Optional(
+                    CONF_MEAL_TYPES,
+                    default=[str(t) for t in options.get(CONF_MEAL_TYPES) or []],
+                )
+            ] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        SelectOptionDict(
+                            value=str(t.id),
+                            label=f"{t.name} ({t.time.strftime('%H:%M')})"
+                            if t.time
+                            else t.name,
+                        )
+                        for t in types
+                    ],
+                    multiple=True,
+                    mode=SelectSelectorMode.LIST,
+                )
+            )
+        for meal in untimed:
+            fields[
+                vol.Optional(
+                    f"{meal.name} time",
+                    description={
+                        "suggested_value": saved_fallback.get(meal.name)
+                        or suggested_fallback(meal.name)
+                    },
+                )
+            ] = TimeSelector()
+        fields.update(
+            {
+                vol.Optional(
+                    CONF_MEAL_QUIET_START,
+                    description={
+                        "suggested_value": options.get(
+                            CONF_MEAL_QUIET_START, DEFAULT_MEAL_QUIET_START
+                        )
+                    },
+                ): TimeSelector(),
+                vol.Optional(
+                    CONF_MEAL_QUIET_END,
+                    description={
+                        "suggested_value": options.get(
+                            CONF_MEAL_QUIET_END, DEFAULT_MEAL_QUIET_END
+                        )
+                    },
+                ): TimeSelector(),
+                vol.Required(
+                    CONF_MEAL_STEPS, default=bool(options.get(CONF_MEAL_STEPS, True))
+                ): BooleanSelector(),
+                vol.Required(
+                    CONF_MEAL_QR, default=bool(options.get(CONF_MEAL_QR, True))
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_NOTIFY, default=list(options.get(CONF_NOTIFY) or [])
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=self._notify_options(),
+                        multiple=True,
+                        custom_value=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="meal_plan",
+            data_schema=vol.Schema(fields),
+            description_placeholders={
+                "types": ", ".join(t.name for t in types) or "none found"
+            },
+        )

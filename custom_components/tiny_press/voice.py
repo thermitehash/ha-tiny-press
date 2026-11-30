@@ -21,6 +21,7 @@ from . import jobs
 from .const import ATTR_CONFIG_ENTRY_ID, DOMAIN, PrintType
 from .coordinator import TinyPressCoordinator
 from .limits import KID_TYPES
+from .recipes import async_print_recipe
 from .services import (
     _DIFFICULTY_WORDS,
     _coordinator,
@@ -32,6 +33,7 @@ from .services import (
 
 SERVICE_VOICE_PRINT = "voice_print"
 NOTE = "note"
+RECIPE = "recipe"
 NEXT_CHAPTER = "next_chapter"
 MAX_NOTE = 500
 MAX_TOPIC = 120
@@ -60,6 +62,7 @@ VOICE_TYPES: tuple[str, ...] = (
     PrintType.WEATHER,
     PrintType.FEED,
     NOTE,
+    RECIPE,
 )
 
 _NAMES: dict[str, str] = {
@@ -90,8 +93,56 @@ VOICE_SCHEMA = vol.Schema(
         vol.Optional("text"): vol.Any(None, cv.string),
         vol.Optional("sentence"): vol.Any(None, cv.string),
         vol.Optional("feed"): vol.Any(None, cv.string),
+        vol.Optional("recipe"): vol.Any(None, cv.string, int),
+        vol.Optional("servings"): vol.Any(None, cv.string, int, float),
     }
 )
+
+_NUMBER_WORDS = {
+    word: n
+    for n, word in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
+        ]
+    )
+}
+_NUMBER_WORDS.update({"a couple": 2, "couple": 2, "a dozen": 12, "dozen": 12})
+
+
+def servings_in(value: Any) -> float | None:
+    """Read spoken servings: "6", "six", "6 people", "a dozen" (None if not)."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, int | float) and not isinstance(value, bool):
+        return float(value) if value > 0 else None
+    text = re.sub(r"[^a-z0-9. ]", " ", str(value).lower())
+    text = re.sub(r"\b(people|persons|servings|serves|portions|of us)\b", " ", text)
+    text = " ".join(text.split())
+    if re.fullmatch(r"\d+(\.\d+)?", text):
+        number = float(text)
+        return number if number > 0 else None
+    found = _NUMBER_WORDS.get(text)
+    return float(found) if found else None
 
 
 def _clean(value: Any, limit: int = 200) -> str | None:
@@ -142,6 +193,12 @@ def _success_speech(kind: str, response: dict[str, Any], who: str) -> str:
         return f"Printing {what}. Sweet dreams!"
     if kind == NOTE:
         return "Printing your note."
+    if kind == RECIPE:
+        name = response.get("recipe") or "the recipe"
+        servings = response.get("servings")
+        if response.get("scaled") and servings:
+            return f"Printing {name} for {servings:g}."
+        return f"Printing {name}."
     if kind == PrintType.FEED:
         count = response.get("items") or 0
         what = "headline" if count == 1 else "headlines"
@@ -163,6 +220,8 @@ async def async_voice_print(
     text: str | None = None,
     sentence: str | None = None,
     feed: str | None = None,
+    recipe: Any = None,
+    servings: Any = None,
 ) -> dict[str, Any]:
     """Print a voice request. Never raises for the user's own problems.
 
@@ -191,6 +250,28 @@ async def async_voice_print(
             )
         elif kind == PrintType.MORNING_SLIP:
             response = await async_morning_slip(hass, coordinator)
+        elif kind == RECIPE:
+            wanted = recipe if isinstance(recipe, int) else _clean(recipe, 120)
+            if not wanted:
+                return {"printed": False, "speech": "Which recipe should I print?"}
+            if servings in (None, "") and sentence:
+                # "print lasagna for 6": the number is in the sentence.
+                spoken = re.search(
+                    r"\bfor\s+((?:a\s+)?\w+)(?:\s+(?:people|servings))?\W*$",
+                    sentence.lower(),
+                )
+                if spoken and servings_in(spoken.group(1)) is not None:
+                    servings = spoken.group(1)
+            count = servings_in(servings)
+            if servings not in (None, "") and count is None:
+                return {
+                    "printed": False,
+                    "speech": f"How many servings of {wanted} should I print?",
+                }
+            response = await async_print_recipe(
+                hass, coordinator, wanted, servings=count
+            )
+            response = {**response, "scaled": count is not None}
         elif kind == PrintType.FEED:
             response = await async_print_feed(hass, coordinator, _clean(feed, 80))
         else:
@@ -237,6 +318,8 @@ def async_setup_voice_service(hass: HomeAssistant) -> None:
             text=call.data.get("text"),
             sentence=call.data.get("sentence"),
             feed=call.data.get("feed"),
+            recipe=call.data.get("recipe"),
+            servings=call.data.get("servings"),
         )
 
     hass.services.async_register(

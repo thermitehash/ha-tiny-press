@@ -12,6 +12,8 @@ from .const import DOMAIN
 from .coordinator import TinyPressConfigEntry, TinyPressCoordinator
 from .feed_watch import FeedWatcher
 from .generators.data import preload
+from .meal_plan import MealPlanWatcher
+from .recipes import tandoor_configured
 from .repairs import async_clear_offline_issue
 from .services import async_setup_services
 from .spelling_watch import SpellingWatcher
@@ -26,6 +28,13 @@ PLATFORMS: list[Platform] = [
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+def _platforms(entry: TinyPressConfigEntry) -> list[Platform]:
+    """Return the platforms; the meal plan calendar only with Tandoor set up."""
+    if getattr(entry, "runtime_data", None) and entry.runtime_data.meal_plan:
+        return [*PLATFORMS, Platform.CALENDAR]
+    return PLATFORMS
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -43,21 +52,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: TinyPressConfigEntry) ->
     store = TinyPressStore(hass, entry.entry_id)
     await store.async_load()
     coordinator = TinyPressCoordinator(hass, entry, store)
+    if tandoor_configured(entry.options):
+        coordinator.meal_plan = MealPlanWatcher(hass, coordinator)
     # An offline printer is a normal state (it's switched off at night), so
     # setup never fails on it: the entities report it instead.
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     # Auto-print for feeds that have it on (does nothing otherwise).
     entry.async_on_unload(FeedWatcher(hass, coordinator).async_start())
     # Spelling-crossword clues written ahead (only with an AI task).
     entry.async_on_unload(SpellingWatcher(hass, coordinator).async_start())
+    # Tandoor's meal plan: read on start and every 15 min; auto-print if on.
+    if coordinator.meal_plan is not None:
+        entry.async_on_unload(coordinator.meal_plan.async_start())
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: TinyPressConfigEntry) -> bool:
     """Unload a printer."""
-    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+    if unloaded := await hass.config_entries.async_unload_platforms(
+        entry, _platforms(entry)
+    ):
         await entry.runtime_data.store.async_flush()
     return unloaded
 

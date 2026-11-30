@@ -77,6 +77,8 @@ async def async_setup_entry(
     async_add_entities(
         TinyPressButton(entry.runtime_data, description) for description in BUTTONS
     )
+    if entry.runtime_data.meal_plan is not None:
+        async_add_entities([PrintNextMealButton(entry.runtime_data, "print_next_meal")])
 
 
 class TinyPressButton(TinyPressEntity, ButtonEntity):
@@ -139,3 +141,12 @@ class TinyPressButton(TinyPressEntity, ButtonEntity):
             await self.coordinator.async_print(partial(answer_job, entry))
             return
         await async_print_type(self.hass, self.coordinator, kind)
+
+
+class PrintNextMealButton(TinyPressEntity, ButtonEntity):
+    """Print the next meal on Tandoor's meal plan now."""
+
+    async def async_press(self) -> None:
+        """Print (auto-print then won't print that meal again)."""
+        assert self.coordinator.meal_plan is not None
+        await self.coordinator.meal_plan.async_print_next()

@@ -26,6 +26,9 @@
       },
       "prints_left": {
         "default": "mdi:timer-sand"
+      },
+      "next_recipe_print": {
+        "default": "mdi:chef-hat"
       }
     },
     "button": {
@@ -79,6 +82,9 @@
       },
       "morning_slip": {
         "default": "mdi:weather-sunset-up"
+      },
+      "print_next_meal": {
+        "default": "mdi:silverware-fork-knife"
       }
     },
     "select": {
@@ -96,6 +102,11 @@
       },
       "story_length": {
         "default": "mdi:book-clock-outline"
+      }
+    },
+    "calendar": {
+      "tandoor_meal_plan": {
+        "default": "mdi:calendar-heart"
       }
     }
   },
@@ -132,6 +143,12 @@
     },
     "print_feed": {
       "service": "mdi:rss"
+    },
+    "print_recipe": {
+      "service": "mdi:chef-hat"
+    },
+    "search_recipes": {
+      "service": "mdi:book-search-outline"
     }
   }
 }

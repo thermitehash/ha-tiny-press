@@ -21,9 +21,10 @@
 | — | 0.14.1 ✅ | Morning slip prints the real movie poster instead of ASCII art; word of the day fixed for the day and no repeats within a year (475 words) |
 | — | 0.14.2 ✅ | Quieter photo prints: posters and pictures capped at about 70% dots |
 | — | 0.15.0 ✅ | Check answers on the card by code (on screen, after a wait for kids); kid sudoku level per kid |
+| — | 0.16.0 ✅ | Recipe prints from Tandoor (scaling, sections, QR), card search, voice and AI tool; meal plan auto-print, calendar, next-recipe sensor and Print now |
 | 7 | — | Skylight (planning only, below) |
 | later | — | Selfie prints and AI-generated kid-safe pictures (planning only, below) |
-| later | — | Recipe prints from Tandoor (idea, below) |
+| later | — | Tandoor shopping list prints (idea, below) |
 
 ## v0.10.0: holidays and themes (built)
 
@@ -69,15 +70,13 @@ Design decisions (asked one at a time, answered 2026-11-26):
 ### Quote source setting
 - Wikiquote (default), a feed from the Feeds list (its newest item becomes the quote, credited with the feed's name), or bundled only. This would extend v0.9.1's Online/Local content source for the slip's bottom.
 
-## Later: recipe prints from Tandoor (idea)
+## Tandoor (v0.16.0 built; more later)
 
-[Tandoor Recipes](https://github.com/TandoorRecipes/recipes) is a self-hosted recipe manager with a REST API.
-- **Print a recipe:** ingredients as checkboxes and numbered steps, scaled to a chosen number of servings, with an optional QR code back to the recipe.
-- **Print today's meal plan** from Tandoor's meal planner, or add it to the morning slip.
+Built in v0.16.0: recipe prints (checklist ingredients by section, numbered steps, servings scaling, QR back to the recipe), card search, voice phrases and an AI tool, and meal plan auto-print with a calendar and a next-recipe sensor. See [DECISIONS.md](../DECISIONS.md) for the choices made.
+
+Still ideas:
 - **Print the shopping list** from Tandoor as checkboxes.
-- **Setup:** a Tandoor URL and an API token under Configure. Requests go only to that server.
-- Manual prints only.
-- **To check then:** Tandoor's API version and authentication, and whether a Home Assistant integration for Tandoor exists to build on.
+- **Today's meal plan on the morning slip.**
 
 ## Phase 7: Skylight family calendar (planning only)
 

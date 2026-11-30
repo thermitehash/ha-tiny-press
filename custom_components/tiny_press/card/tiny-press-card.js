@@ -6,7 +6,7 @@
  * Nothing prints unless someone presses a button.
  */
 
-const CARD_VERSION = "0.15.0";
+const CARD_VERSION = "0.16.0";
 
 const PRINTS = {
   maze: { label: "Maze", icon: "mdi:map-marker-path" },
@@ -28,17 +28,19 @@ const PRINTS = {
   next_chapter: { label: "Next chapter", icon: "mdi:book-arrow-right-outline", service: "continue_story" },
   morning_slip: { label: "Morning slip", icon: "mdi:weather-sunset-up", service: "print_morning_slip" },
   weather: { label: "Weather", icon: "mdi:weather-partly-cloudy" },
+  // Opens a search box: recipes come from Tandoor (shown once it's set up).
+  recipe: { label: "Recipe", icon: "mdi:chef-hat", panel: true },
 };
 // Rough seconds each print takes before it's done, used to pace the progress
 // fill on a pressed tile until this browser has timed a real one.
-const EXPECTED_S = { story: 45, next_chapter: 45, spelling: 10, spelling_crossword: 8, morning_slip: 6, weather: 5 };
+const EXPECTED_S = { story: 45, next_chapter: 45, spelling: 10, spelling_crossword: 8, morning_slip: 6, weather: 5, recipe: 8 };
 const DURATIONS_KEY = "tiny-press-card-durations";
 
 const SPELLING_TILES = ["spelling", "spelling_search", "spelling_crossword"];
 const DEFAULT_BUTTONS = [
   "maze", "word_search", "math", "kid_sudoku", "spelling", "joke", "kid_pack",
   "story", "next_chapter", "sudoku", "crossword", "cryptogram", "puzzle_pack",
-  "morning_slip", "weather",
+  "morning_slip", "weather", "recipe",
 ];
 
 const PAPER = {
@@ -63,6 +65,8 @@ const ROLES = {
   story_length: "storyLength",
   next_chapter: "nextChapter",
   morning_slip: "morningSlip",
+  next_recipe_print: "nextRecipe",
+  print_next_meal: "printNextMeal",
 };
 
 const esc = (value) =>
@@ -150,7 +154,7 @@ class TinyPressCard extends HTMLElement {
     if (signature !== this._signature) {
       this._signature = signature;
       // Don't redraw under a kid typing a code (it would drop the keyboard).
-      if (!(this._state.check && !this._state.check.result)) this._render();
+      if (!(this._state.check && !this._state.check.result) && !this._state.recipe) this._render();
     }
   }
 
@@ -380,6 +384,141 @@ class TinyPressCard extends HTMLElement {
     );
   }
 
+  // ---- recipes (Tandoor) ----------------------------------------------------
+
+  _tandoorReady() {
+    return !!this._entities().nextRecipe;
+  }
+
+  _openRecipe() {
+    this._state.recipe = { query: "", results: [], servings: "", picked: null, searching: false };
+    this._render();
+    this.shadowRoot.querySelector("#tp-recipe")?.focus();
+    this._searchRecipes("");
+  }
+
+  _searchRecipes(query) {
+    clearTimeout(this._searchTimer);
+    this._searchTimer = setTimeout(async () => {
+      const rs = this._state.recipe;
+      if (!rs) return;
+      rs.searching = true;
+      this._drawRecipeResults();
+      try {
+        const res = await this._call("search_recipes", { query, limit: 8 }, true);
+        if (this._state.recipe !== rs || rs.query !== query) return;
+        rs.results = res?.response?.recipes || [];
+        rs.error = null;
+      } catch (err) {
+        rs.results = [];
+        rs.error = err?.message || "Couldn't reach Tandoor.";
+      }
+      rs.searching = false;
+      this._drawRecipeResults();
+    }, query ? 300 : 0);
+  }
+
+  _recipeData() {
+    const rs = this._state.recipe;
+    const data = { recipe: rs.picked.id };
+    const servings = Number(rs.servings);
+    if (rs.servings !== "" && servings > 0) data.servings = servings;
+    return data;
+  }
+
+  _printRecipe() {
+    const rs = this._state.recipe;
+    if (!rs?.picked) return;
+    const name = rs.picked.name;
+    this._run(
+      async () => {
+        const res = await this._call("print_recipe", this._recipeData(), true);
+        this._state.recipe = null;
+        this._state.preview = null;
+        return res?.response;
+      },
+      `Printing ${name}`,
+      `Getting ${name} from Tandoor…`,
+      "recipe"
+    );
+  }
+
+  _previewRecipe() {
+    const rs = this._state.recipe;
+    if (!rs?.picked) return;
+    this._run(async () => {
+      const res = await this._call("preview", { type: "recipe", ...this._recipeData() }, true);
+      this._state.preview = res?.response;
+      this._state.previewType = "recipe";
+    }, undefined, `Getting ${rs.picked.name} from Tandoor…`, "recipe");
+  }
+
+  _printNextMeal() {
+    const id = this._entities().printNextMeal;
+    if (!id) return;
+    const meal = this._stateOf("nextRecipe")?.attributes?.next_meal;
+    this._run(
+      () => this._hass.callService("button", "press", { entity_id: id }),
+      meal ? `Printing ${meal.recipe}` : "Printing the next meal"
+    );
+  }
+
+  _nextMealHtml() {
+    const meal = this._stateOf("nextRecipe")?.attributes?.next_meal;
+    if (!meal) return `<div class="meal muted">Nothing planned in Tandoor for the next 7 days.</div>`;
+    const when = new Date(meal.meal_time);
+    const time = when.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    return `<div class="meal"><ha-icon icon="mdi:calendar-clock"></ha-icon>
+      <span><b>${esc(meal.recipe)}</b><small>${esc(meal.meal_type || "Next meal")} · ${esc(time)} · ${esc(meal.servings)} servings</small></span>
+      <button class="ghost" data-action="next-meal" ${this._state.busy ? "disabled" : ""}><ha-icon icon="mdi:printer-pos"></ha-icon>Print now</button></div>`;
+  }
+
+  _recipeResultsHtml() {
+    const rs = this._state.recipe;
+    if (rs.error) return `<div class="notice bad">${esc(rs.error)}</div>`;
+    if (rs.searching && !rs.results.length) return `<div class="meal muted">Searching…</div>`;
+    if (!rs.results.length) return `<div class="meal muted">No recipes found.</div>`;
+    return rs.results
+      .map(
+        (r) =>
+          `<button class="result ${rs.picked?.id === r.id ? "on" : ""}" data-recipe="${esc(r.id)}">${esc(r.name)}<small>${esc(r.servings)} servings</small></button>`
+      )
+      .join("");
+  }
+
+  // Redraw just the results, so the search box keeps its focus.
+  _drawRecipeResults() {
+    const box = this.shadowRoot.querySelector("[data-recipe-results]");
+    if (!box || !this._state.recipe) return;
+    box.innerHTML = this._recipeResultsHtml();
+    box.querySelectorAll("[data-recipe]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const rs = this._state.recipe;
+        rs.picked = rs.results.find((r) => String(r.id) === b.dataset.recipe) || null;
+        if (rs.picked && rs.servings === "") rs.servings = String(rs.picked.servings);
+        this._render();
+      })
+    );
+  }
+
+  _recipeHtml() {
+    const rs = this._state.recipe;
+    const ready = !!rs.picked && !this._state.busy;
+    return `<div class="recipe">
+      ${this._nextMealHtml()}
+      <input id="tp-recipe" class="search" type="search" placeholder="Search Tandoor recipes" autocomplete="off" value="${esc(rs.query)}">
+      <div class="results" data-recipe-results>${this._recipeResultsHtml()}</div>
+      <label class="servings">Servings
+        <input id="tp-servings" type="number" min="0.25" max="100" step="1" inputmode="decimal" value="${esc(rs.servings)}" placeholder="as written">
+      </label>
+      <div class="pv-actions">
+        <button class="ghost" data-action="recipe-close">Cancel</button>
+        ${this._config.show_preview ? `<button class="ghost" data-action="recipe-preview" ${ready ? "" : "disabled"}><ha-icon icon="mdi:eye-outline"></ha-icon>Preview</button>` : ""}
+        <button class="primary" data-action="recipe-print" ${ready ? "" : "disabled"}><ha-icon icon="mdi:printer-pos"></ha-icon>${rs.picked ? `Print ${esc(rs.picked.name)}` : "Pick a recipe"}</button>
+      </div>
+    </div>`;
+  }
+
   _preview(type) {
     this._run(async () => {
       const data = { type: PRINTS[type]?.type || type };
@@ -452,6 +591,10 @@ class TinyPressCard extends HTMLElement {
   }
 
   _press(type) {
+    if (PRINTS[type]?.panel) {
+      this._openRecipe();
+      return;
+    }
     // Stories can't be previewed (each one is freshly written).
     if (this._config.show_preview && !PRINTS[type]?.service) this._preview(type);
     else this._print(type);
@@ -689,7 +832,7 @@ class TinyPressCard extends HTMLElement {
       <div class="pv-meta">${esc(label)} #${esc(pv.print_id)} · about ${Math.round(pv.length_mm / 10)} cm</div>
       <div class="pv-actions">
         <button class="ghost" data-action="cancel">Cancel</button>
-        <button class="ghost" data-action="shuffle"><ha-icon icon="mdi:shuffle-variant"></ha-icon>Shuffle</button>
+        ${this._state.previewType === "recipe" ? "" : `<button class="ghost" data-action="shuffle"><ha-icon icon="mdi:shuffle-variant"></ha-icon>Shuffle</button>`}
         <button class="primary ${kid ? "hold" : ""}" data-action="print-preview" ${this._state.busy || this._blocked() ? "disabled" : ""}>
           <span class="fill"></span><ha-icon icon="mdi:printer-pos"></ha-icon>${kid ? "Hold to print" : "Print"}
         </button>
@@ -707,7 +850,9 @@ class TinyPressCard extends HTMLElement {
     const blocked = hass ? this._blocked() : false;
     const disabled = this._state.busy || blocked || missing;
     // Kid mode never shows adult puzzles.
-    const buttons = this._config.buttons.filter((t) => PRINTS[t] && !(kid && PRINTS[t].adult));
+    const buttons = this._config.buttons.filter(
+      (t) => PRINTS[t] && !(kid && PRINTS[t].adult) && !(PRINTS[t].panel && (kid || !this._tandoorReady()))
+    );
     const hasAdult = buttons.some((t) => PRINTS[t].adult);
 
     const body = missing
@@ -721,7 +866,7 @@ class TinyPressCard extends HTMLElement {
         ${kid || !buttons.includes("story") ? "" : this._chipsHtml("storyLength", "Story")}
         ${kid || !hasAdult || this._viewer().mode === "admin" ? "" : this._chipsHtml("adultProfile", "Adult")}
         ${kid || !hasAdult ? "" : this._chipsHtml("sudokuDifficulty", "Sudoku")}
-        ${this._state.check ? this._checkHtml() : this._state.preview ? this._previewHtml() : `
+        ${this._state.check ? this._checkHtml() : this._state.preview ? this._previewHtml() : this._state.recipe ? this._recipeHtml() : `
           <div class="grid ${kid ? "kid" : ""}">
             ${buttons
               .map(
@@ -734,8 +879,8 @@ class TinyPressCard extends HTMLElement {
               )
               .join("")}
           </div>`}
-        ${this._state.preview || this._state.check ? "" : this._historyHtml()}
-        ${this._state.preview || this._state.check ? "" : this._feedsHtml()}
+        ${this._state.preview || this._state.check || this._state.recipe ? "" : this._historyHtml()}
+        ${this._state.preview || this._state.check || this._state.recipe ? "" : this._feedsHtml()}
         ${this._state.busy ? `<div class="notice">${esc(this._state.working || "Working on it…")}</div>` : ""}
         ${this._state.message ? `<div class="notice ${this._state.tone}">${esc(this._state.message)}</div>` : ""}
         ${this._lastPrintHtml()}`;
@@ -789,10 +934,27 @@ class TinyPressCard extends HTMLElement {
       b.addEventListener("click", () => this._feed(Number(b.dataset.feed)))
     );
     act("cancel", () => { this._state.preview = null; this._render(); });
+    act("recipe-close", () => { this._state.recipe = null; this._render(); });
+    act("recipe-print", () => this._printRecipe());
+    act("recipe-preview", () => this._previewRecipe());
+    act("next-meal", () => this._printNextMeal());
+    const search = root.querySelector("#tp-recipe");
+    if (search) {
+      search.addEventListener("input", () => {
+        this._state.recipe.query = search.value;
+        this._searchRecipes(search.value.trim());
+      });
+      this._drawRecipeResults();
+    }
+    const servings = root.querySelector("#tp-servings");
+    if (servings) servings.addEventListener("input", () => { this._state.recipe.servings = servings.value; });
     act("shuffle", () => this._preview(this._state.previewType));
     const printPreview = root.querySelector('[data-action="print-preview"]');
     if (printPreview) {
-      const go = () => this._print(this._state.previewType, this._state.preview.seed);
+      const go = () =>
+        this._state.previewType === "recipe"
+          ? this._printRecipe()
+          : this._print(this._state.previewType, this._state.preview.seed);
       if (kid) {
         printPreview.addEventListener("pointerdown", (e) => { e.preventDefault(); this._holdStart(printPreview, go); });
         ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => printPreview.addEventListener(ev, () => this._holdCancel()));
@@ -896,6 +1058,24 @@ const STYLES = `
     border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.9rem; color: var(--primary-text-color); cursor: pointer; }
   .chipbtn ha-icon { --mdc-icon-size: 18px; color: var(--primary-color); }
   .chipbtn:disabled { opacity: 0.45; }
+  .recipe { display: flex; flex-direction: column; gap: 10px; }
+  .recipe .search, .servings input { font: inherit; padding: 10px 12px; border-radius: 12px; box-sizing: border-box;
+    border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .recipe .search { width: 100%; }
+  .results { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .result { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; font: inherit;
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); background: none;
+    color: var(--primary-text-color); cursor: pointer; }
+  .result small { color: var(--secondary-text-color); white-space: nowrap; }
+  .result.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .servings { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--secondary-text-color); }
+  .servings input { width: 120px; }
+  .meal { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+  .meal.muted { color: var(--secondary-text-color); }
+  .meal > ha-icon { color: var(--primary-color); }
+  .meal span { flex: 1; min-width: 0; }
+  .meal small { display: block; color: var(--secondary-text-color); }
+  .meal .ghost { min-height: 40px; }
 `;
 
 if (!customElements.get("tiny-press-card")) {

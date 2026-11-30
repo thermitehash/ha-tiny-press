@@ -156,6 +156,7 @@ async def test_options_settings(
         "add_feed",
         "holidays",
         "add_day",
+        "tandoor",
     ]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "settings"}

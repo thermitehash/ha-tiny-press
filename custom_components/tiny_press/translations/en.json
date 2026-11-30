@@ -53,7 +53,9 @@
           "remove_feed": "Remove feeds",
           "holidays": "Holidays and themes",
           "add_day": "Add a family day",
-          "remove_day": "Remove family days"
+          "remove_day": "Remove family days",
+          "tandoor": "Tandoor recipes",
+          "meal_plan": "Meal plan printing"
         }
       },
       "settings": {
@@ -287,6 +289,42 @@
         "data": {
           "days": "Days to remove"
         }
+      },
+      "tandoor": {
+        "title": "Tandoor recipes",
+        "description": "Print recipes from Tandoor Recipes. Tiny Press only reads from Tandoor, so a token with the read scope is enough (Tandoor → Settings → API → new token, scope read). {saved}",
+        "data": {
+          "tandoor_url": "Tandoor address",
+          "tandoor_token": "API token",
+          "tandoor_open_url": "Address you open Tandoor from"
+        },
+        "data_description": {
+          "tandoor_url": "How Home Assistant reaches Tandoor. For the Tandoor app on this Home Assistant: http://db21ed7f-tandoor-recipes. Leave empty to disconnect Tandoor.",
+          "tandoor_token": "Leave empty to keep the saved token. It's stored with Tiny Press's settings, never logged and left out of diagnostics.",
+          "tandoor_open_url": "Recipe QR codes open this address on your phone (default: this Home Assistant's address on port 9928)."
+        }
+      },
+      "meal_plan": {
+        "title": "Meal plan printing",
+        "description": "Print each recipe on Tandoor's meal plan ahead of the meal. The meal time is the meal type's time in Tandoor; for meal types without one, set a time below. Meal types found: {types}.",
+        "data": {
+          "meal_auto_print": "Auto-print from the meal plan",
+          "meal_lead_hours": "Print this long before the meal",
+          "meal_types": "Meal types to print",
+          "meal_quiet_start": "Quiet hours start",
+          "meal_quiet_end": "Quiet hours end",
+          "meal_include_steps": "Include steps",
+          "meal_qr": "QR code to the recipe",
+          "notify_targets": "Notify"
+        },
+        "data_description": {
+          "meal_auto_print": "Off by default. The meal plan is read when Home Assistant starts and every 15 minutes either way (for the calendar and the next-meal sensor).",
+          "meal_lead_hours": "Default 2 hours.",
+          "meal_types": "None ticked: every meal type.",
+          "meal_quiet_start": "A print due during quiet hours waits until they end, if that's still before the meal; otherwise it's skipped and you're notified. Default 10 PM to 6 AM.",
+          "meal_quiet_end": "Leave start and end the same to turn quiet hours off.",
+          "notify_targets": "Who hears about skipped or failed prints. None picked: a Home Assistant notification."
+        }
       }
     },
     "error": {
@@ -294,7 +332,10 @@
       "name_exists": "A profile with this name already exists.",
       "feed_exists": "A feed with this name already exists.",
       "invalid_url": "Enter a web address starting with https:// or http://.",
-      "cannot_read_feed": "Couldn't read an RSS or Atom feed at that address. Check the URL."
+      "cannot_read_feed": "Couldn't read an RSS or Atom feed at that address. Check the URL.",
+      "token_required": "Enter Tandoor's API token.",
+      "invalid_auth": "Tandoor refused the token. Check it, and that it has the read scope.",
+      "tandoor_unreachable": "Couldn't reach Tandoor at that address. Check the address and that the Tandoor app is running."
     }
   },
   "selector": {
@@ -324,7 +365,8 @@
         "cryptogram": "Cryptogram",
         "puzzle_pack": "Puzzle pack (sudoku, crossword and cryptogram)",
         "story": "Bedtime story",
-        "morning_slip": "Morning slip"
+        "morning_slip": "Morning slip",
+        "recipe": "Recipe (from Tandoor)"
       }
     },
     "text_size": {
@@ -520,6 +562,29 @@
             "name": "Blocked because"
           }
         }
+      },
+      "next_recipe_print": {
+        "name": "Next recipe print",
+        "state_attributes": {
+          "recipe": {
+            "name": "Recipe"
+          },
+          "meal_type": {
+            "name": "Meal"
+          },
+          "meal_time": {
+            "name": "Meal time"
+          },
+          "servings": {
+            "name": "Servings"
+          },
+          "auto_print": {
+            "name": "Auto-print"
+          },
+          "next_meal": {
+            "name": "Next meal"
+          }
+        }
       }
     },
     "button": {
@@ -573,6 +638,9 @@
       },
       "morning_slip": {
         "name": "Morning slip"
+      },
+      "print_next_meal": {
+        "name": "Print next meal"
       }
     },
     "select": {
@@ -605,6 +673,11 @@
           "medium": "Medium",
           "long": "Long"
         }
+      }
+    },
+    "calendar": {
+      "tandoor_meal_plan": {
+        "name": "Tandoor meal plan"
       }
     }
   },
@@ -701,6 +774,24 @@
     },
     "answers_too_soon": {
       "message": "Keep going! The answers unlock in {minutes} min."
+    },
+    "tandoor_not_set": {
+      "message": "Tandoor isn't set up. Add it under Tiny Press → Configure → Tandoor recipes."
+    },
+    "tandoor_auth": {
+      "message": "Tandoor refused Tiny Press's API token. Check it under Configure → Tandoor recipes."
+    },
+    "tandoor_unreachable": {
+      "message": "Couldn't reach Tandoor ({error}). Is the Tandoor app running?"
+    },
+    "recipe_required": {
+      "message": "Say which recipe: its ID in Tandoor or its name."
+    },
+    "recipe_not_found": {
+      "message": "No recipe in Tandoor matches \"{recipe}\"."
+    },
+    "no_planned_meal": {
+      "message": "Nothing is planned on Tandoor's meal plan for the next 7 days."
     }
   },
   "services": {
@@ -772,7 +863,7 @@
     },
     "preview": {
       "name": "Preview",
-      "description": "Draws a print without printing it and returns the picture (a PNG data URI) and its seed. Call Print with the same seed to print exactly what you saw.",
+      "description": "Draws a print without printing it and returns the picture (a PNG data URI) and its seed. Call Print with the same seed to print exactly what you saw. For a recipe, set type to recipe and give the recipe (and servings).",
       "fields": {
         "config_entry_id": {
           "name": "Printer",
@@ -793,6 +884,22 @@
         "seed": {
           "name": "Seed",
           "description": "Prints the same puzzle again for the same seed. Jokes with a seed come from the bundled list."
+        },
+        "recipe": {
+          "name": "Recipe",
+          "description": "The recipe's ID in Tandoor, or its name: a name picks the best match from Tandoor's search (the response says which)."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "Scale ingredient amounts to this many servings. Empty: the recipe's own servings."
+        },
+        "include_steps": {
+          "name": "Include steps",
+          "description": "Print the numbered steps under the ingredients."
+        },
+        "qr": {
+          "name": "QR code",
+          "description": "Print a QR code that opens the recipe in Tandoor."
         }
       }
     },
@@ -1035,6 +1142,50 @@
         "kid_mode": {
           "name": "Kid mode",
           "description": "Apply the kid rules (own kid puzzles only, after the wait), as a kid-mode card does."
+        }
+      }
+    },
+    "print_recipe": {
+      "name": "Print recipe",
+      "description": "Prints a recipe from Tandoor: ingredients as a checklist by section, numbered steps and a QR code to the recipe. Prints in full, however long. Never counts toward kid-mode limits.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Only needed when more than one Tiny Press printer is set up."
+        },
+        "recipe": {
+          "name": "Recipe",
+          "description": "The recipe's ID in Tandoor, or its name: a name picks the best match from Tandoor's search (the response says which)."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "Scale ingredient amounts to this many servings. Empty: the recipe's own servings."
+        },
+        "include_steps": {
+          "name": "Include steps",
+          "description": "Print the numbered steps under the ingredients."
+        },
+        "qr": {
+          "name": "QR code",
+          "description": "Print a QR code that opens the recipe in Tandoor."
+        }
+      }
+    },
+    "search_recipes": {
+      "name": "Search recipes",
+      "description": "Searches Tandoor's recipes by name and returns their IDs, names and servings.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Only needed when more than one Tiny Press printer is set up."
+        },
+        "query": {
+          "name": "Search",
+          "description": "Part of the recipe's name. Empty lists recipes."
+        },
+        "limit": {
+          "name": "Results",
+          "description": "How many recipes to return (1–25)."
         }
       }
     }

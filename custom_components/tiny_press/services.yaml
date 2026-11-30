@@ -165,6 +165,7 @@ preview:
             - cryptogram
             - puzzle_pack
             - weather
+            - recipe
             - test_page
     profile:
       example: Kid
@@ -181,6 +182,26 @@ preview:
           min: 0
           max: 2147483647
           mode: box
+    recipe:
+      example: Chicken tikka masala
+      selector:
+        text:
+    servings:
+      example: 6
+      selector:
+        number:
+          min: 0.25
+          max: 100
+          step: 0.25
+          mode: box
+    include_steps:
+      default: true
+      selector:
+        boolean:
+    qr:
+      default: true
+      selector:
+        boolean:
 
 print_answers:
   fields:
@@ -408,3 +429,49 @@ print_feed:
       default: false
       selector:
         boolean:
+
+print_recipe:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: tiny_press
+    recipe:
+      required: true
+      example: Chicken tikka masala
+      selector:
+        text:
+    servings:
+      example: 6
+      selector:
+        number:
+          min: 0.25
+          max: 100
+          step: 0.25
+          mode: box
+    include_steps:
+      default: true
+      selector:
+        boolean:
+    qr:
+      default: true
+      selector:
+        boolean:
+
+search_recipes:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: tiny_press
+    query:
+      example: chicken
+      selector:
+        text:
+    limit:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 25
+          mode: box

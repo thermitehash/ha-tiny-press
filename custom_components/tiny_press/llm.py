@@ -24,9 +24,10 @@ import probatio
 from .const import DOMAIN
 from .coordinator import TinyPressConfigEntry
 from .fetch import feeds_from_options
-from .voice import MAX_NOTE, MAX_TOPIC, NOTE, VOICE_TYPES, async_voice_print
+from .recipes import tandoor_configured
+from .voice import MAX_NOTE, MAX_TOPIC, NOTE, RECIPE, VOICE_TYPES, async_voice_print
 
-PRINT_TYPES = [kind for kind in VOICE_TYPES if kind != NOTE]
+PRINT_TYPES = [kind for kind in VOICE_TYPES if kind not in (NOTE, RECIPE)]
 _ANNOTATIONS = ToolAnnotations(destructive=False, open_world=False)
 
 
@@ -91,6 +92,8 @@ class _TinyPressTool(Tool):
             topic=args.get("topic"),
             text=args.get("text"),
             feed=args.get("feed"),
+            recipe=args.get("recipe"),
+            servings=args.get("servings"),
         )
 
 
@@ -176,6 +179,42 @@ class PrintNoteTool(_TinyPressTool):
         return await self._print(hass, tool_input.tool_args, NOTE)
 
 
+class PrintRecipeTool(_TinyPressTool):
+    """Print a recipe from Tandoor Recipes."""
+
+    name = f"{DOMAIN}__print_recipe"
+    title = "Print a recipe on Tiny Press"
+    description = (
+        "Print a recipe from the household's Tandoor Recipes on the Tiny Press "
+        "receipt printer: ingredients as a checklist and numbered steps, "
+        "scaled to the servings asked for. The best name match prints; the "
+        "returned 'speech' says which recipe. Say it to the user."
+    )
+
+    def __init__(self, entries: list[TinyPressConfigEntry]) -> None:
+        """Build the parameters (a printer choice only with several printers)."""
+        super().__init__(entries)
+        self.parameters = probatio.Schema(
+            {
+                probatio.Required(
+                    "recipe", description="The recipe's name (or ID in Tandoor)."
+                ): probatio.All(str, probatio.Length(min=1, max=120)),
+                probatio.Optional(
+                    "servings", description="Only if the user says how many."
+                ): probatio.All(
+                    probatio.Coerce(float), probatio.Range(min=0.25, max=100)
+                ),
+                **_printer_field(entries),
+            }
+        )
+
+    @override
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: ToolInput, llm_context: LLMContext
+    ) -> dict[str, Any]:
+        return await self._print(hass, tool_input.tool_args, RECIPE)
+
+
 @callback
 def async_get_tools(
     hass: HomeAssistant, llm_context: LLMContext, api_id: str
@@ -183,4 +222,8 @@ def async_get_tools(
     """Return Tiny Press's tools for the Assist API, when a printer is loaded."""
     if api_id != LLM_API_ASSIST or not (entries := _entries(hass)):
         return None
-    return LLMTools(tools=[PrintTool(entries), PrintNoteTool(entries)])
+    tools: list[Tool] = [PrintTool(entries), PrintNoteTool(entries)]
+    with_tandoor = [e for e in entries if tandoor_configured(e.options)]
+    if with_tandoor:
+        tools.append(PrintRecipeTool(with_tandoor))
+    return LLMTools(tools=tools)

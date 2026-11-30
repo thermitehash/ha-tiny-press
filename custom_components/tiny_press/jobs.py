@@ -22,6 +22,7 @@ from .generators import (
     math_strip,
     maze,
     observances,
+    recipe as recipe_gen,
     spelling,
     sudoku,
     word_search,
@@ -37,6 +38,7 @@ from .printer import escpos
 from .profiles import Profile, grade_number
 from .render import ascii as ascii_render, layout
 from .render.canvas import Canvas
+from .tandoor import Recipe
 
 REPO_URL = "https://github.com/thermitehash/ha-tiny-press"
 QR_MM = 32.0  # approximate paper used by the test page's native QR code
@@ -894,4 +896,114 @@ def feed_job(
             "items": len(shown),
             "headlines": [item.title for item in shown],
         },
+    )
+
+
+def recipe_view(
+    recipe: Recipe,
+    servings: float | None = None,
+    *,
+    include_steps: bool = True,
+    qr: str | None = None,
+    heading: str = "",
+) -> layout.RecipeView:
+    """Scale and format a Tandoor recipe for printing."""
+    factor = recipe_gen.scale_factor(recipe.servings, servings)
+    shown_servings = servings if servings and servings > 0 else recipe.servings
+    meta = [recipe_gen.servings_label(shown_servings, recipe.servings_text)]
+    if prep := recipe_gen.minutes_text(recipe.working_time):
+        meta.append(f"Prep {prep}")
+    if cook := recipe_gen.minutes_text(recipe.waiting_time):
+        meta.append(f"Cook {cook}")
+    note = ""
+    if factor != 1.0:
+        note = "Scaled from " + recipe_gen.servings_label(
+            recipe.servings, recipe.servings_text
+        )
+    groups = tuple(
+        (
+            group.title,
+            tuple(
+                layout.RecipeLine(*recipe_gen.ingredient_parts(item, factor))
+                for item in group.items
+            ),
+        )
+        for group in recipe_gen.ingredient_groups(recipe)
+    )
+    steps: tuple[layout.RecipeStepView, ...] = ()
+    if include_steps:
+        with_ingredients = recipe_gen.show_step_ingredients(recipe)
+        views = []
+        for step in recipe.steps:
+            text = recipe_gen.plain_text(recipe_gen.fill_templates(step, factor))
+            if step.sub_recipe:
+                text = f"{text}\nSee the recipe: {step.sub_recipe}".strip()
+            used = ()
+            if with_ingredients:
+                used = tuple(
+                    recipe_gen.ingredient_text(item, factor)
+                    for item in step.ingredients
+                    if not item.is_header
+                )
+            if not (text or step.name or used):
+                continue
+            views.append(
+                layout.RecipeStepView(
+                    step.name, text, used, recipe_gen.minutes_text(step.time)
+                )
+            )
+        steps = tuple(views)
+    return layout.RecipeView(
+        title=recipe.name,
+        meta=" · ".join(meta),
+        groups=groups,
+        steps=steps,
+        qr=qr if qr and len(qr) <= MAX_QR_LINK else None,
+        note=note,
+        heading=heading,
+    )
+
+
+def recipe_job(
+    recipe: Recipe,
+    servings: float | None = None,
+    *,
+    include_steps: bool = True,
+    qr: str | None = None,
+    heading: str = "",
+) -> PrintJob:
+    """Build a recipe print. Recipes print in full (no Longest print trim)."""
+    print_id = layout.make_print_id()
+    footer = layout.Footer("Recipe", print_id, _today())
+    view = recipe_view(
+        recipe, servings, include_steps=include_steps, qr=qr, heading=heading
+    )
+    return PrintJob(
+        type=PrintType.RECIPE,
+        label="Recipe",
+        print_id=print_id,
+        full_length=True,
+        response={
+            "recipe_id": recipe.id,
+            "recipe": recipe.name,
+            "servings": servings or recipe.servings,
+            "recipe_servings": recipe.servings,
+            "url": qr,
+        },
+        build=lambda width: layout.recipe_page(width, view, footer),
+    )
+
+
+def meal_note_job(title: str, heading: str, note: str) -> PrintJob:
+    """Return a short card for a meal plan entry that has no recipe."""
+    print_id = layout.make_print_id()
+    footer = layout.Footer("Meal plan", print_id, _today())
+    return PrintJob(
+        type=PrintType.MEAL_NOTE,
+        label="Meal plan",
+        print_id=print_id,
+        response={"title": title},
+        build=lambda width: layout.meal_note_page(
+            width, title, heading, recipe_gen.plain_text(note), footer
+        ),
     )
